@@ -46,13 +46,11 @@
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #F7F2E9;
       color: var(--espresso);
-      /* Light Italian mosaic tesserae pattern (warm beige, travertine, ivory, soft gold) */
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23E6DCCE'/%3E%3Cg stroke='%23E6DCCE' stroke-width='2'%3E%3Crect x='1' y='1' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='25' y='1' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='49' y='1' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='73' y='1' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='1' y='25' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='25' y='25' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='49' y='25' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='73' y='25' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='1' y='49' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='25' y='49' width='22' height='22' rx='2' fill='%23F3ECE0'/%3E%3Crect x='49' y='49' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='73' y='49' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='1' y='73' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='25' y='73' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='49' y='73' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='73' y='73' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 96px 96px;
       background-attachment: fixed;
     }
 
-    /* Non-interactive decorative mosaic veil */
     .mosaic-bg-layer {
       position: fixed;
       inset: 0;
@@ -91,12 +89,8 @@
       color: #FFFFFF;
       transition: background-color 0.2s ease, transform 0.12s ease;
     }
-    .btn-primary:hover {
-      background-color: #9E781E;
-    }
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
+    .btn-primary:hover { background-color: #9E781E; }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
       background-color: #F7F2E9;
@@ -104,10 +98,7 @@
       border: 1px solid #E6DCCE;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    .btn-secondary:hover {
-      background-color: #F6EFDB;
-      border-color: #B88E28;
-    }
+    .btn-secondary:hover { background-color: #F6EFDB; border-color: #B88E28; }
 
     .prayer-pill {
       background-color: #F3EDE2;
@@ -115,10 +106,7 @@
       border: 1px solid #E6DCCE;
       transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.12s ease;
     }
-    .prayer-pill:hover {
-      border-color: #B88E28;
-      background-color: #F6EFDB;
-    }
+    .prayer-pill:hover { border-color: #B88E28; background-color: #F6EFDB; }
     .prayer-pill.prayed {
       background-color: #B88E28;
       color: #FFFFFF;
@@ -138,9 +126,7 @@
       box-shadow: 0 0 0 3px rgba(184, 142, 40, 0.16);
     }
 
-    input[type="checkbox"] {
-      accent-color: #B88E28;
-    }
+    input[type="checkbox"] { accent-color: #B88E28; }
 
     .perspective-1000 { perspective: 1000px; }
     .flip-inner {
@@ -148,9 +134,7 @@
       transform-style: preserve-3d;
       position: relative;
     }
-    .flip-card.flipped .flip-inner {
-      transform: rotateY(180deg);
-    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
     .flip-face {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -165,7 +149,6 @@
 <body class="min-h-screen antialiased pb-24 sm:pb-24">
   <div class="mosaic-bg-layer" aria-hidden="true"></div>
   <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-    <!-- HEADER -->
     <header class="mosaic-banner rounded-3xl p-4 sm:p-6 pt-6 sm:pt-7">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
@@ -202,20 +185,16 @@
       </div>
     </header>
 
-    <!-- TOAST -->
     <div id="toast" class="hidden fixed bottom-24 right-5 z-50 px-4 py-2.5 rounded-2xl bg-brand text-white text-sm font-medium shadow-lg"></div>
 
-    <!-- MAIN CONTENT -->
     <main id="appMain" class="space-y-5"></main>
 
-    <!-- FOOTER -->
     <footer class="pt-4 pb-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-taupe">
       <span>Aura Studio · Sauvegarde locale automatique (hors-ligne)</span>
       <button id="resetDemoBtn" type="button" class="underline hover:text-brand font-medium">Réinitialiser la démo</button>
     </footer>
   </div>
 
-  <!-- FIXED BOTTOM NAVIGATION BAR -->
   <nav id="mainNav" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-sand shadow-[0_-6px_24px_rgba(43,38,32,0.06)] px-2 py-2" aria-label="Navigation principale">
     <div class="max-w-4xl mx-auto flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar">
       <button type="button" data-tab="today" class="nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Ma journée</button>
@@ -234,6 +213,7 @@
 
       const STORAGE_KEY = 'aura_studio_v5_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+      const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
         '“I can do this all day.” — Steve Rogers',
         '“Part of the journey is the end.” — Tony Stark',
@@ -244,6 +224,19 @@
         '“Wakanda Forever.” — T’Challa',
         '“It’s not about how much we lost. It’s about how much we have left.” — Tony Stark'
       ];
+
+      const getIsoWeekKey = (date = new Date()) => {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      };
+
+      const createEmptyWeekDays = () => ({
+        Lundi: [], Mardi: [], Mercredi: [], Jeudi: [], Vendredi: [], Samedi: [], Dimanche: []
+      });
 
       const safeGet = () => {
         try {
@@ -257,9 +250,7 @@
       const safeSet = (data) => {
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (e) {
-          // Ignore storage quota / privacy mode errors
-        }
+        } catch (e) {}
       };
 
       const uid = () => 'id_' + Math.random().toString(36).slice(2, 9);
@@ -297,9 +288,7 @@
           gain.connect(ctx.destination);
           osc.start();
           osc.stop(ctx.currentTime + 0.62);
-        } catch (e) {
-          // Ignore audio errors
-        }
+        } catch (e) {}
       };
 
       const createDefaultState = () => ({
@@ -311,6 +300,12 @@
           { id: 'h3', name: 'Vitamines / Comprimés', days: [true, true, true, false, true, false, false] },
           { id: 'h4', name: 'Marche / Sortir', days: [false, true, true, false, true, false, false] }
         ],
+        weeklyTodo: {
+          weekKey: getIsoWeekKey(),
+          showHistory: false,
+          days: createEmptyWeekDays(),
+          history: []
+        },
         religion: {
           prayers: [
             { id: 'p1', name: 'Fajr', done: true },
@@ -476,21 +471,18 @@
         personal: {
           marvelTab: 'Phase 1',
           marvelMovies: [
-            // Phase 1
             { id: 'mv1', title: 'Iron Man (2008)', phase: 'Phase 1', watched: true },
             { id: 'mv2', title: 'The Incredible Hulk (2008)', phase: 'Phase 1', watched: false },
             { id: 'mv3', title: 'Iron Man 2 (2010)', phase: 'Phase 1', watched: true },
             { id: 'mv4', title: 'Thor (2011)', phase: 'Phase 1', watched: false },
             { id: 'mv5', title: 'Captain America: The First Avenger (2011)', phase: 'Phase 1', watched: true },
             { id: 'mv6', title: 'The Avengers (2012)', phase: 'Phase 1', watched: true },
-            // Phase 2
             { id: 'mv7', title: 'Iron Man 3 (2013)', phase: 'Phase 2', watched: false },
             { id: 'mv8', title: 'Thor: The Dark World (2013)', phase: 'Phase 2', watched: false },
             { id: 'mv9', title: 'Captain America: The Winter Soldier (2014)', phase: 'Phase 2', watched: true },
             { id: 'mv10', title: 'Guardians of the Galaxy (2014)', phase: 'Phase 2', watched: false },
             { id: 'mv11', title: 'Avengers: Age of Ultron (2015)', phase: 'Phase 2', watched: false },
             { id: 'mv12', title: 'Ant-Man (2015)', phase: 'Phase 2', watched: false },
-            // Phase 3
             { id: 'mv13', title: 'Captain America: Civil War (2016)', phase: 'Phase 3', watched: false },
             { id: 'mv14', title: 'Doctor Strange (2016)', phase: 'Phase 3', watched: false },
             { id: 'mv15', title: 'Guardians of the Galaxy Vol. 2 (2017)', phase: 'Phase 3', watched: false },
@@ -502,7 +494,6 @@
             { id: 'mv21', title: 'Captain Marvel (2019)', phase: 'Phase 3', watched: false },
             { id: 'mv22', title: 'Avengers: Endgame (2019)', phase: 'Phase 3', watched: false },
             { id: 'mv23', title: 'Spider-Man: Far From Home (2019)', phase: 'Phase 3', watched: false },
-            // Phase 4
             { id: 'mv24', title: 'Black Widow (2021)', phase: 'Phase 4', watched: false },
             { id: 'mv25', title: 'Shang-Chi and the Legend of the Ten Rings (2021)', phase: 'Phase 4', watched: false },
             { id: 'mv26', title: 'Eternals (2021)', phase: 'Phase 4', watched: false },
@@ -510,19 +501,16 @@
             { id: 'mv28', title: 'Doctor Strange in the Multiverse of Madness (2022)', phase: 'Phase 4', watched: false },
             { id: 'mv29', title: 'Thor: Love and Thunder (2022)', phase: 'Phase 4', watched: false },
             { id: 'mv30', title: 'Black Panther: Wakanda Forever (2022)', phase: 'Phase 4', watched: false },
-            // Phase 5
             { id: 'mv31', title: 'Ant-Man and the Wasp: Quantumania (2023)', phase: 'Phase 5', watched: false },
             { id: 'mv32', title: 'Guardians of the Galaxy Vol. 3 (2023)', phase: 'Phase 5', watched: false },
             { id: 'mv33', title: 'The Marvels (2023)', phase: 'Phase 5', watched: false },
             { id: 'mv34', title: 'Deadpool & Wolverine (2024)', phase: 'Phase 5', watched: false },
             { id: 'mv35', title: 'Captain America: Brave New World (2025)', phase: 'Phase 5', watched: false },
             { id: 'mv36', title: 'Thunderbolts* (2025)', phase: 'Phase 5', watched: false },
-            // Phase 6
             { id: 'mv37', title: 'The Fantastic Four: First Steps (2025)', phase: 'Phase 6', watched: false },
             { id: 'mv38', title: 'Spider-Man: Brand New Day (2026)', phase: 'Phase 6', watched: false },
             { id: 'mv39', title: 'Avengers: Doomsday (2026)', phase: 'Phase 6', watched: false },
             { id: 'mv40', title: 'Avengers: Secret Wars (2027)', phase: 'Phase 6', watched: false },
-            // X-Men
             { id: 'xm1', title: 'X-Men (2000)', phase: 'X-Men', watched: false },
             { id: 'xm2', title: 'X2 (2003)', phase: 'X-Men', watched: false },
             { id: 'xm3', title: 'X-Men: The Last Stand (2006)', phase: 'X-Men', watched: false },
@@ -553,13 +541,44 @@
         }
       });
 
+      const ensureWeeklyTodo = (s) => {
+        if (!s.weeklyTodo) {
+          s.weeklyTodo = {
+            weekKey: getIsoWeekKey(),
+            showHistory: false,
+            days: createEmptyWeekDays(),
+            history: []
+          };
+        }
+        const currentWeek = getIsoWeekKey();
+        if (s.weeklyTodo.weekKey !== currentWeek) {
+          const hasTasks = WEEK_DAYS.some((d) => (s.weeklyTodo.days[d] || []).length > 0);
+          if (hasTasks) {
+            s.weeklyTodo.history = [
+              {
+                id: uid(),
+                weekKey: s.weeklyTodo.weekKey,
+                archivedAt: new Date().toLocaleDateString('fr-BE'),
+                days: JSON.parse(JSON.stringify(s.weeklyTodo.days))
+              },
+              ...(s.weeklyTodo.history || [])
+            ].slice(0, 16);
+          }
+          s.weeklyTodo.weekKey = currentWeek;
+          s.weeklyTodo.days = createEmptyWeekDays();
+        }
+        WEEK_DAYS.forEach((d) => {
+          if (!Array.isArray(s.weeklyTodo.days[d])) s.weeklyTodo.days[d] = [];
+        });
+      };
+
       let state = safeGet() || createDefaultState();
+      ensureWeeklyTodo(state);
       if (!state.revisions.orderIds || state.revisions.orderIds.length === 0) {
         state.revisions.orderIds = shuffleArray(state.cards.map((c) => c.id));
       }
 
       let pomoInterval = null;
-
       const save = () => safeSet(state);
 
       const toast = (msg) => {
@@ -593,26 +612,20 @@
               el.textContent = Math.round(d.current.temperature_2m) + '°C';
             }
           })
-          .catch(() => {
-            el.textContent = '—°C';
-          });
+          .catch(() => { el.textContent = '—°C'; });
       };
 
       const renderHeaderQuote = () => {
         const qEl = document.getElementById('dailyQuote');
-        if (qEl) {
-          qEl.textContent = MARVEL_QUOTES[state.quoteIndex % MARVEL_QUOTES.length];
-        }
+        if (qEl) qEl.textContent = MARVEL_QUOTES[state.quoteIndex % MARVEL_QUOTES.length];
       };
 
       const updateNavStyles = () => {
         document.querySelectorAll('.nav-tab').forEach((btn) => {
           const active = btn.dataset.tab === state.activeTab;
-          if (active) {
-            btn.className = 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition btn-primary shadow-sm';
-          } else {
-            btn.className = 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-espresso hover:bg-brand-soft';
-          }
+          btn.className = active
+            ? 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition btn-primary shadow-sm'
+            : 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-espresso hover:bg-brand-soft';
         });
       };
 
@@ -621,14 +634,90 @@
         return c ? c.name : 'Cours';
       };
 
-      /* ---------- RENDERERS ---------- */
+      const renderWeeklyTodoSection = () => {
+        const wt = state.weeklyTodo;
+        const totalTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).length, 0);
+        const doneTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).filter((t) => t.done).length, 0);
+
+        const dayCards = WEEK_DAYS.map((day) => {
+          const tasks = wt.days[day] || [];
+          return `
+            <div class="p-3 rounded-2xl bg-travertine border border-sand flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wide text-gold">${day}</span>
+                <span class="text-[11px] font-semibold text-taupe">${tasks.filter((t) => t.done).length}/${tasks.length}</span>
+              </div>
+              <form data-action="add-week-task" data-day="${day}" class="flex gap-1.5">
+                <input type="text" placeholder="Ajouter..." class="studio-input flex-1 min-w-0 rounded-xl px-2.5 py-1.5 text-xs" required />
+                <button type="submit" class="btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold">+</button>
+              </form>
+              <div class="space-y-1.5">
+                ${tasks.length === 0 ? `<p class="text-[11px] text-taupe italic">Rien de prévu</p>` : tasks.map((t) => `
+                  <div class="flex items-center justify-between gap-1.5 p-2 rounded-xl bg-white border border-sand/80">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs min-w-0 flex-1">
+                      <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-week-task" data-day="${day}" data-id="${t.id}" class="w-3.5 h-3.5 shrink-0" />
+                      <span class="truncate ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(t.text)}</span>
+                    </label>
+                    <button type="button" data-action="del-week-task" data-day="${day}" data-id="${t.id}" class="text-[11px] text-taupe hover:text-brand shrink-0">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const historyHtml = !wt.showHistory ? '' : `
+          <div class="pt-4 border-t border-sand space-y-2.5">
+            <h3 class="text-sm font-bold text-espresso">Historique des semaines</h3>
+            ${wt.history.length === 0
+              ? `<p class="text-xs text-taupe">Aucune semaine archivée pour le moment. Les semaines passées s’enregistrent ici automatiquement.</p>`
+              : wt.history.map((h) => `
+                <details class="p-3 rounded-2xl bg-cream border border-sand">
+                  <summary class="text-xs font-bold text-espresso cursor-pointer">
+                    ${escapeHtml(h.weekKey)} · Archivée le ${escapeHtml(h.archivedAt)}
+                  </summary>
+                  <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    ${WEEK_DAYS.map((d) => {
+                      const items = (h.days && h.days[d]) || [];
+                      return `
+                        <div class="p-2 rounded-xl bg-white border border-sand text-xs">
+                          <div class="font-bold text-gold mb-1">${d}</div>
+                          ${items.length === 0 ? `<div class="text-taupe italic">—</div>` : items.map((it) => `
+                            <div class="${it.done ? 'line-through text-taupe' : 'text-espresso'}">• ${escapeHtml(it.text)}</div>
+                          `).join('')}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </details>
+              `).join('')}
+          </div>
+        `;
+
+        return `
+          <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-espresso">To-do list de la semaine (Lundi → Dimanche)</h2>
+                <p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · Reset auto chaque semaine + archivage dans l’historique (${doneTasks}/${totalTasks} faites).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="archive-week-now" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Archiver la semaine</button>
+                <button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">
+                  ${wt.showHistory ? 'Masquer l’historique' : `Historique (${wt.history.length})`}
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">${dayCards}</div>
+            ${historyHtml}
+          </section>
+        `;
+      };
 
       const renderToday = () => {
         let checkedTotal = 0;
         let maxTotal = state.habits.length * 7;
-        state.habits.forEach((h) => {
-          h.days.forEach((d) => { if (d) checkedTotal++; });
-        });
+        state.habits.forEach((h) => h.days.forEach((d) => { if (d) checkedTotal++; }));
         const pct = maxTotal > 0 ? Math.round((checkedTotal / maxTotal) * 100) : 0;
 
         const habitRows = state.habits.map((h) => `
@@ -732,6 +821,8 @@
               </form>
             </section>
 
+            ${renderWeeklyTodoSection()}
+
             <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
               <div>
                 <h2 class="text-lg font-bold text-espresso">Blocs de temps</h2>
@@ -795,12 +886,7 @@
               </div>
 
               <div class="flex flex-wrap gap-1.5 bg-travertine p-1.5 rounded-2xl border border-sand">
-                ${[
-                  ['prof', 'Cours du prof'],
-                  ['notes', 'Mes notes'],
-                  ['exercises', 'Exercices'],
-                  ['tp', 'TP / Labo']
-                ].map(([k, lbl]) => `
+                ${[['prof', 'Cours du prof'], ['notes', 'Mes notes'], ['exercises', 'Exercices'], ['tp', 'TP / Labo']].map(([k, lbl]) => `
                   <button type="button" data-action="select-subtab" data-sub="${k}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.courseSubtab === k ? 'btn-primary' : 'text-espresso hover:bg-cream'}">
                     ${lbl}
                   </button>
@@ -868,12 +954,8 @@
           : state.cards.filter((c) => c.courseId === state.revisions.filterCourse);
         const byId = new Map(base.map((c) => [c.id, c]));
         const ordered = [];
-        state.revisions.orderIds.forEach((id) => {
-          if (byId.has(id)) ordered.push(byId.get(id));
-        });
-        base.forEach((c) => {
-          if (!ordered.includes(c)) ordered.push(c);
-        });
+        state.revisions.orderIds.forEach((id) => { if (byId.has(id)) ordered.push(byId.get(id)); });
+        base.forEach((c) => { if (!ordered.includes(c)) ordered.push(c); });
         return ordered;
       };
 
@@ -890,12 +972,8 @@
               existing.count = card.fails;
             } else {
               state.mistakes.unshift({
-                id: uid(),
-                cardId: card.id,
-                courseId: card.courseId,
-                question: card.front,
-                count: card.fails,
-                note: 'Ajoutée automatiquement après 2 erreurs.'
+                id: uid(), cardId: card.id, courseId: card.courseId,
+                question: card.front, count: card.fails, note: 'Ajoutée automatiquement après 2 erreurs.'
               });
             }
             toast('Ajoutée au Carnet de fautes (' + getCourseName(card.courseId) + ') !');
@@ -1063,11 +1141,8 @@
           <section class="mosaic-card rounded-3xl p-6 max-w-2xl mx-auto space-y-5 text-center">
             <div>
               <h2 class="text-lg font-bold text-espresso">Pomodoro Focus</h2>
-              <p class="text-sm font-semibold text-brand mt-1">
-                ${state.pomodoro.completedCycles} / ${state.pomodoro.targetCycles} cycles faits
-              </p>
+              <p class="text-sm font-semibold text-brand mt-1">${state.pomodoro.completedCycles} / ${state.pomodoro.targetCycles} cycles faits</p>
             </div>
-
             <form id="pomoCycleForm" class="grid grid-cols-3 gap-2.5 text-left bg-travertine p-3.5 rounded-2xl border border-sand">
               <div>
                 <label class="block text-[11px] font-semibold text-taupe uppercase">Focus (min)</label>
@@ -1083,7 +1158,6 @@
               </div>
               <button type="submit" class="btn-secondary col-span-3 py-2 rounded-xl text-xs font-semibold">Appliquer mes cycles</button>
             </form>
-
             <div class="relative w-60 h-60 mx-auto flex items-center justify-center">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220" aria-hidden="true">
                 <circle cx="110" cy="110" r="98" fill="none" stroke="#EFE8DC" stroke-width="10" />
@@ -1094,13 +1168,11 @@
                 <span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(state.pomodoro.remainingSec)}</span>
               </div>
             </div>
-
             <div class="flex flex-wrap justify-center gap-2">
               <button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button>
               <button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button>
               <button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button>
             </div>
-
             <div class="text-left pt-1">
               <label class="text-xs font-semibold text-taupe">Cours associé</label>
               <select id="pomoCourseSelect" class="studio-input w-full rounded-xl px-3 py-2 text-sm mt-1">
@@ -1125,7 +1197,6 @@
 
         return `
           <div class="space-y-5">
-            <!-- KPI CARDS -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div class="mosaic-card rounded-3xl p-4 sm:p-5 space-y-1.5">
                 <div class="text-[11px] font-semibold text-taupe uppercase">Budget mensuel</div>
@@ -1151,7 +1222,6 @@
               </div>
             </div>
 
-            <!-- DECISION CHECKER + WISHLIST -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <section class="mosaic-card rounded-3xl p-5 space-y-3">
                 <h3 class="text-base font-bold text-espresso">Est-ce une bonne idée d’acheter ça ?</h3>
@@ -1194,7 +1264,6 @@
               </section>
             </div>
 
-            <!-- WASTE BREAKDOWN + TRANSACTIONS -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <section class="mosaic-card rounded-3xl p-5 space-y-3">
                 <h3 class="text-base font-bold text-espresso">Où part mon argent / Gaspillage</h3>
@@ -1229,12 +1298,7 @@
                     <option value="income">Revenu</option>
                   </select>
                   <select id="budCat" class="studio-input rounded-xl px-3 py-2 text-sm">
-                    <option>Alimentation</option>
-                    <option>Études</option>
-                    <option>Sorties</option>
-                    <option>Transport</option>
-                    <option>Revenus</option>
-                    <option>Autre</option>
+                    <option>Alimentation</option><option>Études</option><option>Sorties</option><option>Transport</option><option>Revenus</option><option>Autre</option>
                   </select>
                   <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter</button>
                 </form>
@@ -1274,7 +1338,6 @@
                 </div>
                 <button id="resetMarvelBtn" type="button" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold">Reset Watchlist</button>
               </div>
-
               <div class="flex flex-wrap gap-2">
                 ${phases.map((ph) => {
                   const list = state.personal.marvelMovies.filter((m) => m.phase === ph);
@@ -1286,9 +1349,7 @@
                   `;
                 }).join('')}
               </div>
-
               <div class="text-xs font-semibold text-gold">${activePhase} Progress: ${watchedCount} / ${phaseMovies.length} watched</div>
-
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 ${phaseMovies.map((m, idx) => `
                   <button type="button" data-action="mark-watched" data-id="${m.id}" class="prayer-pill ${m.watched ? 'prayed' : ''} text-left px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2 cursor-pointer">
@@ -1297,7 +1358,6 @@
                   </button>
                 `).join('')}
               </div>
-
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                 <div class="space-y-2">
                   <h3 class="text-sm font-bold text-espresso">Favorite Quotes</h3>
@@ -1349,24 +1409,19 @@
       };
 
       const render = () => {
+        ensureWeeklyTodo(state);
         updateNavStyles();
         const main = document.getElementById('appMain');
         if (!main) return;
         const map = {
-          today: renderToday,
-          uni: renderUni,
-          revisions: renderRevisions,
-          mistakes: renderMistakes,
-          pomodoro: renderPomodoro,
-          budget: renderBudget,
-          personal: renderPersonal
+          today: renderToday, uni: renderUni, revisions: renderRevisions,
+          mistakes: renderMistakes, pomodoro: renderPomodoro, budget: renderBudget, personal: renderPersonal
         };
         main.innerHTML = (map[state.activeTab] || renderToday)();
         bindDynamicEvents();
       };
 
       const bindDynamicEvents = () => {
-        // TODAY
         const addHabitForm = document.getElementById('addHabitForm');
         if (addHabitForm) {
           addHabitForm.addEventListener('submit', (e) => {
@@ -1374,26 +1429,15 @@
             const val = document.getElementById('newHabitInput').value.trim();
             if (!val) return;
             state.habits.push({ id: uid(), name: val, days: [false, false, false, false, false, false, false] });
-            save();
-            render();
+            save(); render();
           });
         }
 
         const quranToggle = document.getElementById('quranToggle');
-        if (quranToggle) {
-          quranToggle.addEventListener('change', (e) => {
-            state.religion.quran = e.target.checked;
-            save();
-          });
-        }
+        if (quranToggle) quranToggle.addEventListener('change', (e) => { state.religion.quran = e.target.checked; save(); });
 
         const relLearnToggle = document.getElementById('relLearnToggle');
-        if (relLearnToggle) {
-          relLearnToggle.addEventListener('change', (e) => {
-            state.religion.learning = e.target.checked;
-            save();
-          });
-        }
+        if (relLearnToggle) relLearnToggle.addEventListener('change', (e) => { state.religion.learning = e.target.checked; save(); });
 
         const addRelForm = document.getElementById('addRelForm');
         if (addRelForm) {
@@ -1402,8 +1446,7 @@
             const val = document.getElementById('newRelInput').value.trim();
             if (!val) return;
             state.religion.custom.push({ id: uid(), name: val, done: false });
-            save();
-            render();
+            save(); render();
           });
         }
 
@@ -1415,12 +1458,10 @@
             const title = document.getElementById('blockTitleInput').value.trim();
             if (!t || !title) return;
             state.timeBlocks.push({ id: uid(), time: t, title: title, locked: false });
-            save();
-            render();
+            save(); render();
           });
         }
 
-        // UNI
         const addCourseForm = document.getElementById('addCourseForm');
         if (addCourseForm) {
           addCourseForm.addEventListener('submit', (e) => {
@@ -1428,15 +1469,10 @@
             const name = document.getElementById('newCourseInput').value.trim();
             if (!name) return;
             const id = uid();
-            state.courses.push({
-              id: id,
-              name: name,
-              chapters: [{ id: 'ch1', title: 'Chapitre 1', prof: '', notes: '', exercises: '', tp: '' }]
-            });
+            state.courses.push({ id, name, chapters: [{ id: 'ch1', title: 'Chapitre 1', prof: '', notes: '', exercises: '', tp: '' }] });
             state.selectedCourseId = id;
             state.selectedChapterId = 'ch1';
-            save();
-            render();
+            save(); render();
           });
         }
 
@@ -1444,10 +1480,7 @@
         if (renameInput) {
           renameInput.addEventListener('input', (e) => {
             const c = state.courses.find((x) => x.id === state.selectedCourseId);
-            if (c) {
-              c.name = e.target.value;
-              save();
-            }
+            if (c) { c.name = e.target.value; save(); }
           });
           renameInput.addEventListener('change', () => render());
         }
@@ -1460,10 +1493,9 @@
             const c = state.courses.find((x) => x.id === state.selectedCourseId);
             if (!c || !title) return;
             const chId = uid();
-            c.chapters.push({ id: chId, title: title, prof: '', notes: '', exercises: '', tp: '' });
+            c.chapters.push({ id: chId, title, prof: '', notes: '', exercises: '', tp: '' });
             state.selectedChapterId = chId;
-            save();
-            render();
+            save(); render();
           });
         }
 
@@ -1471,11 +1503,8 @@
         if (chapterEditor) {
           chapterEditor.addEventListener('input', (e) => {
             const c = state.courses.find((x) => x.id === state.selectedCourseId);
-            if (!c) return;
-            const ch = c.chapters.find((x) => x.id === state.selectedChapterId);
-            if (!ch) return;
-            ch[state.courseSubtab] = e.target.value;
-            save();
+            const ch = c && c.chapters.find((x) => x.id === state.selectedChapterId);
+            if (ch) { ch[state.courseSubtab] = e.target.value; save(); }
           });
         }
 
@@ -1486,9 +1515,8 @@
             const text = document.getElementById('deadlineText').value.trim();
             const due = document.getElementById('deadlineDate').value;
             if (!text || !due) return;
-            state.deadlines.push({ id: uid(), courseId: state.selectedCourseId, text: text, due: due, done: false });
-            save();
-            render();
+            state.deadlines.push({ id: uid(), courseId: state.selectedCourseId, text, due, done: false });
+            save(); render();
           });
         }
 
@@ -1498,9 +1526,8 @@
             e.preventDefault();
             const text = document.getElementById('studyText').value.trim();
             if (!text) return;
-            state.studyPlan.push({ id: uid(), courseId: state.selectedCourseId, text: text, done: false });
-            save();
-            render();
+            state.studyPlan.push({ id: uid(), courseId: state.selectedCourseId, text, done: false });
+            save(); render();
           });
         }
 
@@ -1509,20 +1536,17 @@
           icsForm.addEventListener('submit', (e) => {
             e.preventDefault();
             state.icsLink = document.getElementById('icsInput').value.trim();
-            save();
-            toast('Lien .ics enregistré !');
+            save(); toast('Lien .ics enregistré !');
           });
         }
 
-        // REVISIONS
         const revFilter = document.getElementById('revFilterSelect');
         if (revFilter) {
           revFilter.addEventListener('change', (e) => {
             state.revisions.filterCourse = e.target.value;
             state.revisions.index = 0;
             state.revisions.flipped = false;
-            save();
-            render();
+            save(); render();
           });
         }
 
@@ -1532,9 +1556,7 @@
             state.revisions.orderIds = shuffleArray(state.cards.map((c) => c.id));
             state.revisions.index = 0;
             state.revisions.flipped = false;
-            save();
-            toast('Questions remélangées !');
-            render();
+            save(); toast('Questions remélangées !'); render();
           });
         }
 
@@ -1546,13 +1568,11 @@
           });
         }
 
-        // POMODORO
         const pomoCycleForm = document.getElementById('pomoCycleForm');
         if (pomoCycleForm) {
           pomoCycleForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            clearInterval(pomoInterval);
-            pomoInterval = null;
+            clearInterval(pomoInterval); pomoInterval = null;
             const focusMin = Math.max(1, Math.min(180, parseInt(document.getElementById('pomoFocusInput').value, 10) || 25));
             const breakMin = Math.max(1, Math.min(60, parseInt(document.getElementById('pomoBreakInput').value, 10) || 5));
             const targetCycles = Math.max(1, Math.min(20, parseInt(document.getElementById('pomoTargetInput').value, 10) || 4));
@@ -1562,9 +1582,7 @@
             state.pomodoro.phase = 'focus';
             state.pomodoro.durationSec = focusMin * 60;
             state.pomodoro.remainingSec = focusMin * 60;
-            save();
-            toast('Cycles Pomodoro mis à jour !');
-            render();
+            save(); toast('Cycles Pomodoro mis à jour !'); render();
           });
         }
 
@@ -1584,9 +1602,7 @@
                   ring.setAttribute('stroke-dashoffset', (circ * (1 - ratio)).toFixed(2));
                 }
               } else {
-                clearInterval(pomoInterval);
-                pomoInterval = null;
-                playChime();
+                clearInterval(pomoInterval); pomoInterval = null; playChime();
                 if (state.pomodoro.phase === 'focus') {
                   state.pomodoro.completedCycles += 1;
                   state.pomodoro.phase = 'break';
@@ -1599,60 +1615,39 @@
                   state.pomodoro.remainingSec = state.pomodoro.focusMin * 60;
                   toast('Pause finie ! C’est reparti.');
                 }
-                save();
-                render();
+                save(); render();
               }
             }, 1000);
           });
         }
 
         const pauseBtn = document.getElementById('pomoPauseBtn');
-        if (pauseBtn) {
-          pauseBtn.addEventListener('click', () => {
-            clearInterval(pomoInterval);
-            pomoInterval = null;
-            save();
-          });
-        }
+        if (pauseBtn) pauseBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; save(); });
 
         const resetBtn = document.getElementById('pomoResetBtn');
         if (resetBtn) {
           resetBtn.addEventListener('click', () => {
-            clearInterval(pomoInterval);
-            pomoInterval = null;
+            clearInterval(pomoInterval); pomoInterval = null;
             state.pomodoro.phase = 'focus';
             state.pomodoro.durationSec = state.pomodoro.focusMin * 60;
             state.pomodoro.remainingSec = state.pomodoro.focusMin * 60;
-            save();
-            render();
+            save(); render();
           });
         }
 
         const pomoCourseSelect = document.getElementById('pomoCourseSelect');
-        if (pomoCourseSelect) {
-          pomoCourseSelect.addEventListener('change', (e) => {
-            state.pomodoro.courseId = e.target.value;
-            save();
-          });
-        }
+        if (pomoCourseSelect) pomoCourseSelect.addEventListener('change', (e) => { state.pomodoro.courseId = e.target.value; save(); });
 
-        // BUDGET
         const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
         if (monthlyBudgetInput) {
           monthlyBudgetInput.addEventListener('change', (e) => {
             state.monthlyBudget = Math.max(0, parseFloat(e.target.value) || 0);
-            save();
-            render();
+            save(); render();
           });
         }
 
         const savingsInput = document.getElementById('savingsInput');
-        if (savingsInput) {
-          savingsInput.addEventListener('change', (e) => {
-            state.savingsGoal = Math.max(0, parseFloat(e.target.value) || 0);
-            save();
-          });
-        }
+        if (savingsInput) savingsInput.addEventListener('change', (e) => { state.savingsGoal = Math.max(0, parseFloat(e.target.value) || 0); save(); });
 
         const buyCheckForm = document.getElementById('buyCheckForm');
         if (buyCheckForm) {
@@ -1663,17 +1658,13 @@
             if (!name || isNaN(price) || price <= 0) return;
             const spent = state.budget.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
             const remaining = Number(state.monthlyBudget || 0) - spent;
-            let verdict = '';
-            if (price <= remaining * 0.15) {
-              verdict = 'Oui, ça reste raisonnable pour ton budget ce mois-ci !';
-            } else if (price <= remaining) {
-              verdict = 'Faisable, mais ça entame bien ton reste à vivre. Attends 24h pour être sûre.';
-            } else {
-              verdict = 'Mieux vaut attendre : ça dépasse ton reste à vivre actuel.';
-            }
-            state.buyCheckResult = { name: name, price: price, verdict: verdict };
-            save();
-            render();
+            let verdict = price <= remaining * 0.15
+              ? 'Oui, ça reste raisonnable pour ton budget ce mois-ci !'
+              : price <= remaining
+                ? 'Faisable, mais ça entame bien ton reste à vivre. Attends 24h pour être sûre.'
+                : 'Mieux vaut attendre : ça dépasse ton reste à vivre actuel.';
+            state.buyCheckResult = { name, price, verdict };
+            save(); render();
           });
         }
 
@@ -1684,9 +1675,8 @@
             const name = document.getElementById('wishNameInput').value.trim();
             const price = parseFloat(document.getElementById('wishPriceInput').value);
             if (!name || isNaN(price) || price <= 0) return;
-            state.wishlist.unshift({ id: uid(), name: name, price: price, status: 'pending' });
-            save();
-            render();
+            state.wishlist.unshift({ id: uid(), name, price, status: 'pending' });
+            save(); render();
           });
         }
 
@@ -1699,30 +1689,21 @@
             const type = document.getElementById('budType').value;
             const category = document.getElementById('budCat').value;
             if (!label || isNaN(amount) || amount <= 0) return;
-            state.budget.unshift({ id: uid(), label: label, amount: amount, type: type, category: category });
-            save();
-            render();
+            state.budget.unshift({ id: uid(), label, amount, type, category });
+            save(); render();
           });
         }
 
-        // PERSONAL
         const resetMarvelBtn = document.getElementById('resetMarvelBtn');
         if (resetMarvelBtn) {
           resetMarvelBtn.addEventListener('click', () => {
             state.personal.marvelMovies.forEach((m) => { m.watched = false; });
-            save();
-            toast('Watchlist reset! Ready to rewatch in order.');
-            render();
+            save(); toast('Watchlist reset! Ready to rewatch in order.'); render();
           });
         }
 
         const marvelNotesArea = document.getElementById('marvelNotesArea');
-        if (marvelNotesArea) {
-          marvelNotesArea.addEventListener('input', (e) => {
-            state.personal.marvelNotes = e.target.value;
-            save();
-          });
-        }
+        if (marvelNotesArea) marvelNotesArea.addEventListener('input', (e) => { state.personal.marvelNotes = e.target.value; save(); });
 
         const addBookForm = document.getElementById('addBookForm');
         if (addBookForm) {
@@ -1731,9 +1712,8 @@
             const title = document.getElementById('bookTitleInput').value.trim();
             const author = document.getElementById('bookAuthorInput').value.trim() || 'Inconnu';
             if (!title) return;
-            state.personal.books.push({ id: uid(), title: title, author: author, status: 'À lire' });
-            save();
-            render();
+            state.personal.books.push({ id: uid(), title, author, status: 'À lire' });
+            save(); render();
           });
         }
 
@@ -1743,47 +1723,83 @@
             e.preventDefault();
             const title = document.getElementById('crochetInput').value.trim();
             if (!title) return;
-            state.personal.crochet.push({ id: uid(), title: title, progress: 'En projet' });
-            save();
-            render();
+            state.personal.crochet.push({ id: uid(), title, progress: 'En projet' });
+            save(); render();
           });
         }
       };
 
-      // Delegated click & change events on #appMain
       const bindGlobalEvents = () => {
         document.getElementById('mainNav').addEventListener('click', (e) => {
           const btn = e.target.closest('.nav-tab');
           if (!btn) return;
           state.activeTab = btn.dataset.tab;
-          save();
-          render();
+          save(); render();
         });
 
         document.getElementById('newQuoteBtn').addEventListener('click', () => {
           state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length;
-          save();
-          renderHeaderQuote();
+          save(); renderHeaderQuote();
         });
 
         document.getElementById('resetDemoBtn').addEventListener('click', () => {
-          clearInterval(pomoInterval);
-          pomoInterval = null;
+          clearInterval(pomoInterval); pomoInterval = null;
           state = createDefaultState();
           state.revisions.orderIds = shuffleArray(state.cards.map((c) => c.id));
-          save();
-          renderHeaderQuote();
-          render();
+          save(); renderHeaderQuote(); render();
           toast('Démo réinitialisée !');
         });
 
         const main = document.getElementById('appMain');
+
+        main.addEventListener('submit', (e) => {
+          const form = e.target.closest('form[data-action="add-week-task"]');
+          if (!form) return;
+          e.preventDefault();
+          const day = form.dataset.day;
+          const input = form.querySelector('input');
+          const text = input ? input.value.trim() : '';
+          if (!text || !state.weeklyTodo.days[day]) return;
+          state.weeklyTodo.days[day].push({ id: uid(), text, done: false });
+          save(); render();
+        });
+
         main.addEventListener('click', (e) => {
           const el = e.target.closest('[data-action]');
           if (!el) return;
           const act = el.dataset.action;
           const id = el.dataset.id;
-          if (act === 'toggle-prayer') {
+
+          if (act === 'toggle-week-task') {
+            const day = el.dataset.day;
+            const task = (state.weeklyTodo.days[day] || []).find((t) => t.id === id);
+            if (task) { task.done = el.checked; save(); render(); }
+          } else if (act === 'del-week-task') {
+            const day = el.dataset.day;
+            state.weeklyTodo.days[day] = (state.weeklyTodo.days[day] || []).filter((t) => t.id !== id);
+            save(); render();
+          } else if (act === 'toggle-week-history') {
+            state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory;
+            save(); render();
+          } else if (act === 'archive-week-now') {
+            const hasTasks = WEEK_DAYS.some((d) => (state.weeklyTodo.days[d] || []).length > 0);
+            if (!hasTasks) {
+              toast('Aucune tâche à archiver cette semaine.');
+              return;
+            }
+            state.weeklyTodo.history = [
+              {
+                id: uid(),
+                weekKey: state.weeklyTodo.weekKey,
+                archivedAt: new Date().toLocaleDateString('fr-BE'),
+                days: JSON.parse(JSON.stringify(state.weeklyTodo.days))
+              },
+              ...(state.weeklyTodo.history || [])
+            ].slice(0, 16);
+            state.weeklyTodo.days = createEmptyWeekDays();
+            save(); render();
+            toast('Semaine archivée dans l’historique !');
+          } else if (act === 'toggle-prayer') {
             const p = state.religion.prayers.find((x) => x.id === id);
             if (p) { p.done = !p.done; save(); render(); }
           } else if (act === 'del-habit') {
@@ -1820,23 +1836,12 @@
           } else if (act === 'quiz-opt') {
             const pool = getFilteredCardPool();
             const card = pool.length ? pool[state.revisions.index % pool.length] : null;
-            if (card) {
-              const idx = parseInt(el.dataset.idx, 10);
-              recordCardResult(card, idx === card.quizAnswer);
-            }
+            if (card) recordCardResult(card, parseInt(el.dataset.idx, 10) === card.quizAnswer);
           } else if (act === 'mistake-filter') {
             state.mistakeFilter = id;
             save(); render();
           } else if (act === 'resolve-mistake') {
             state.mistakes = state.mistakes.filter((m) => m.id !== id);
-            save(); render();
-          } else if (act === 'pomo-preset') {
-            clearInterval(pomoInterval);
-            pomoInterval = null;
-            const min = parseInt(el.dataset.min, 10);
-            state.pomodoro.mode = el.dataset.label;
-            state.pomodoro.durationSec = min * 60;
-            state.pomodoro.remainingSec = min * 60;
             save(); render();
           } else if (act === 'del-budget') {
             state.budget = state.budget.filter((t) => t.id !== id);
@@ -1852,10 +1857,7 @@
             save(); render();
           } else if (act === 'mark-watched') {
             const m = state.personal.marvelMovies.find((x) => x.id === id);
-            if (m) {
-              m.watched = !m.watched;
-              save(); render();
-            }
+            if (m) { m.watched = !m.watched; save(); render(); }
           }
         });
 
@@ -1897,9 +1899,7 @@
           fetchTemp();
           bindGlobalEvents();
           render();
-        } catch (err) {
-          // Safeguard against unexpected errors blocking the UI
-        }
+        } catch (err) {}
       };
 
       if (document.readyState === 'loading') {
