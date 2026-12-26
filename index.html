@@ -116,6 +116,11 @@
       </div>
     </header>
 
+    <div id="errorBox" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      <span id="errorText">Erreur d’affichage.</span>
+      <button id="repairBtn" type="button" class="btn-primary px-3 py-1.5 rounded-xl font-semibold">Réinitialiser le stockage local</button>
+    </div>
+
     <div id="toast" class="hidden fixed bottom-24 right-5 z-50 px-4 py-2.5 rounded-2xl bg-brand text-white text-sm font-medium shadow-lg"></div>
 
     <main id="appMain" class="space-y-5"></main>
@@ -142,7 +147,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v10_gold';
+      const STORAGE_KEY = 'aura_studio_v11_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -185,12 +190,7 @@
 
       const safeGet = () => {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY)
-            || window.localStorage.getItem('aura_studio_v9_gold')
-            || window.localStorage.getItem('aura_studio_v8_gold')
-            || window.localStorage.getItem('aura_studio_v7_gold')
-            || window.localStorage.getItem('aura_studio_v6_gold')
-            || window.localStorage.getItem('aura_studio_v5_gold');
+          const raw = window.localStorage.getItem(STORAGE_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
       };
@@ -203,6 +203,15 @@
       const escapeHtml = (str) => String(str || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+      const showError = (err) => {
+        const box = document.getElementById('errorBox');
+        const txt = document.getElementById('errorText');
+        if (box && txt) {
+          txt.textContent = 'Erreur JS : ' + (err && err.message ? err.message : String(err));
+          box.classList.remove('hidden');
+        }
+      };
 
       const playChime = () => {
         try {
@@ -315,13 +324,21 @@
       };
 
       const ensureStateShape = (s) => {
-        const todayKey = getLocalDayKey();
-        if (!s.religion) s.religion = { dayKey: todayKey, showHistory: false, history: [], prayers: [], quran: false, learning: false, custom: [] };
+        const def = createDefaultState();
+        if (!s || typeof s !== 'object') return def;
+        if (!['today', 'uni', 'pomodoro', 'budget'].includes(s.activeTab)) s.activeTab = 'today';
+        if (!Array.isArray(s.habits)) s.habits = def.habits;
+        if (!s.religion || typeof s.religion !== 'object') s.religion = def.religion;
+        if (!Array.isArray(s.religion.prayers)) s.religion.prayers = def.religion.prayers;
+        if (!Array.isArray(s.religion.custom)) s.religion.custom = [];
         if (!Array.isArray(s.religion.history)) s.religion.history = [];
+        const todayKey = getLocalDayKey();
         if (s.religion.dayKey && s.religion.dayKey !== todayKey) archiveAndResetReligion(s, false);
         else if (!s.religion.dayKey) s.religion.dayKey = todayKey;
 
-        if (!s.weeklyTodo) s.weeklyTodo = { weekKey: getIsoWeekKey(), showHistory: false, days: createEmptyWeekDays(), history: [] };
+        if (!s.weeklyTodo || typeof s.weeklyTodo !== 'object') s.weeklyTodo = def.weeklyTodo;
+        if (!s.weeklyTodo.days) s.weeklyTodo.days = createEmptyWeekDays();
+        if (!Array.isArray(s.weeklyTodo.history)) s.weeklyTodo.history = [];
         const currentWeek = getIsoWeekKey();
         if (s.weeklyTodo.weekKey !== currentWeek) {
           const hasTasks = WEEK_DAYS.some((d) => (s.weeklyTodo.days[d] || []).length > 0);
@@ -331,17 +348,18 @@
         }
         WEEK_DAYS.forEach((d) => { if (!Array.isArray(s.weeklyTodo.days[d])) s.weeklyTodo.days[d] = []; });
 
-        if (!s.calendar) s.calendar = { view: 'week', anchorDate: todayKey, icsLink: '', icsStatus: '', events: [] };
+        if (!s.calendar || typeof s.calendar !== 'object') s.calendar = def.calendar;
         if (!Array.isArray(s.calendar.events)) s.calendar.events = [];
-        if (!Array.isArray(s.gradeSubjects)) s.gradeSubjects = [];
-        if (!s.budget) s.budget = { monthlyBudget: 650, savedAmount: 0, expenses: [] };
+        if (!Array.isArray(s.gradeSubjects)) s.gradeSubjects = def.gradeSubjects;
+        if (!Array.isArray(s.deadlines)) s.deadlines = [];
+        if (!Array.isArray(s.studyPlan)) s.studyPlan = [];
+        if (!s.pomodoro || typeof s.pomodoro !== 'object') s.pomodoro = def.pomodoro;
+        if (!s.budget || typeof s.budget !== 'object') s.budget = def.budget;
         if (!Array.isArray(s.budget.expenses)) s.budget.expenses = [];
-        if (s.activeTab === 'personal') s.activeTab = 'today';
+        return s;
       };
 
-      let state = safeGet() || createDefaultState();
-      ensureStateShape(state);
-
+      let state = ensureStateShape(safeGet());
       let pomoInterval = null;
       const save = () => safeSet(state);
 
@@ -372,7 +390,7 @@
 
       const renderHeaderQuote = () => {
         const qEl = document.getElementById('dailyQuote');
-        if (qEl) qEl.textContent = MARVEL_QUOTES[state.quoteIndex % MARVEL_QUOTES.length];
+        if (qEl) qEl.textContent = MARVEL_QUOTES[(state.quoteIndex || 0) % MARVEL_QUOTES.length];
       };
 
       const updateNavStyles = () => {
@@ -394,7 +412,7 @@
         if (!target) all.push(ev);
         else all.splice(all.indexOf(target), 0, ev);
         save(); render();
-        toast('Créneau ajouté — modifie l’heure ou le titre sur la ligne.');
+        toast('Créneau ajouté.');
       };
 
       const computeSubjectGrade = (subj) => {
@@ -430,13 +448,13 @@
         const dayBlocks = getEventsForDate(todayKey);
         let checkedTotal = 0;
         const maxTotal = state.habits.length * 7;
-        state.habits.forEach((h) => h.days.forEach((d) => { if (d) checkedTotal++; }));
+        state.habits.forEach((h) => (h.days || []).forEach((d) => { if (d) checkedTotal++; }));
         const pct = maxTotal > 0 ? Math.round((checkedTotal / maxTotal) * 100) : 0;
 
-        const habitRows = state.habits.map((h) => `<tr class="border-t border-sand/70"><td class="py-2.5 pr-2 text-sm font-medium text-espresso">${escapeHtml(h.name)}</td>${h.days.map((done, idx) => `<td class="py-2.5 text-center"><input type="checkbox" ${done ? 'checked' : ''} data-action="toggle-habit" data-id="${h.id}" data-day="${idx}" class="w-4 h-4 cursor-pointer" /></td>`).join('')}<td class="py-2.5 pl-2 text-right"><button type="button" data-action="del-habit" data-id="${h.id}" class="text-xs text-taupe hover:text-brand">✕</button></td></tr>`).join('');
+        const habitRows = state.habits.map((h) => `<tr class="border-t border-sand/70"><td class="py-2.5 pr-2 text-sm font-medium text-espresso">${escapeHtml(h.name)}</td>${(h.days || []).map((done, idx) => `<td class="py-2.5 text-center"><input type="checkbox" ${done ? 'checked' : ''} data-action="toggle-habit" data-id="${h.id}" data-day="${idx}" class="w-4 h-4 cursor-pointer" /></td>`).join('')}<td class="py-2.5 pl-2 text-right"><button type="button" data-action="del-habit" data-id="${h.id}" class="text-xs text-taupe hover:text-brand">✕</button></td></tr>`).join('');
         const prayerItems = state.religion.prayers.map((p) => `<button type="button" data-action="toggle-prayer" data-id="${p.id}" class="prayer-pill ${p.done ? 'prayed' : ''} w-full px-3.5 py-3 rounded-2xl text-sm font-semibold flex items-center justify-between cursor-pointer"><span>${escapeHtml(p.name)}</span><span class="text-xs font-bold">${p.done ? 'Priée ✓' : 'À prier'}</span></button>`).join('');
         const customRelItems = state.religion.custom.map((item) => `<div class="flex items-center justify-between p-2 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle-rel-custom" data-id="${item.id}" class="w-4 h-4" /><span>${escapeHtml(item.name)}</span></label><button type="button" data-action="del-rel-custom" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('');
-        const relHistoryHtml = !state.religion.showHistory ? '' : `<div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Historique religion (14j)</div>${state.religion.history.length === 0 ? `<p class="text-xs text-taupe">Aucun jour archivé.</p>` : state.religion.history.map((h) => `<div class="p-2.5 rounded-xl bg-cream border border-sand text-xs"><div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${h.prayers.length}/5 prières</div><div class="text-taupe">${h.prayers.length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div></div>`).join('')}</div>`;
+        const relHistoryHtml = !state.religion.showHistory ? '' : `<div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Historique religion (14j)</div>${state.religion.history.length === 0 ? `<p class="text-xs text-taupe">Aucun jour archivé.</p>` : state.religion.history.map((h) => `<div class="p-2.5 rounded-xl bg-cream border border-sand text-xs"><div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${(h.prayers || []).length}/5 prières</div><div class="text-taupe">${(h.prayers || []).length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div></div>`).join('')}</div>`;
         const blockRows = dayBlocks.length === 0
           ? `<div class="p-4 rounded-2xl bg-travertine border border-sand text-xs text-taupe">Aucun créneau aujourd’hui. Ajoute un bloc ci-dessous ou importe ton .ics dans <strong>Université</strong>.</div>`
           : dayBlocks.map((b, idx) => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}"><div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0"><input type="text" value="${escapeHtml(b.time)}" data-action="edit-event-time" data-id="${b.id}" class="studio-input rounded-xl px-2.5 py-1 text-xs font-semibold text-gold w-36 shrink-0" /><input type="text" value="${escapeHtml(b.title)}" data-action="edit-event-title" data-id="${b.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 min-w-0" /></div><div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" data-action="insert-block-before" data-date="${todayKey}" data-idx="${idx}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Avant</button><button type="button" data-action="insert-block-after" data-date="${todayKey}" data-idx="${idx + 1}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Après</button><button type="button" data-action="toggle-event-lock" data-id="${b.id}" class="btn-secondary text-[11px] px-2.5 py-1 rounded-xl font-semibold">${b.locked ? '🔒 Cours' : '🔓 Perso'}</button><button type="button" data-action="del-event" data-id="${b.id}" class="text-xs text-taupe hover:text-brand px-1.5">✕</button></div></div>`).join('');
@@ -469,7 +487,7 @@
 
       const renderCalendarGrid = () => {
         const cal = state.calendar;
-        const anchor = new Date(cal.anchorDate + 'T12:00:00');
+        const anchor = new Date((cal.anchorDate || getLocalDayKey()) + 'T12:00:00');
         const monday = getMondayOfWeek(anchor);
         let viewContent = '';
 
@@ -591,13 +609,17 @@
       };
 
       const render = () => {
-        ensureStateShape(state);
-        updateNavStyles();
-        const main = document.getElementById('appMain');
-        if (!main) return;
-        const map = { today: renderToday, uni: renderUni, pomodoro: renderPomodoro, budget: renderBudget };
-        main.innerHTML = (map[state.activeTab] || renderToday)();
-        bindDynamicEvents();
+        try {
+          state = ensureStateShape(state);
+          updateNavStyles();
+          const main = document.getElementById('appMain');
+          if (!main) return;
+          const map = { today: renderToday, uni: renderUni, pomodoro: renderPomodoro, budget: renderBudget };
+          main.innerHTML = (map[state.activeTab] || renderToday)();
+          bindDynamicEvents();
+        } catch (err) {
+          showError(err);
+        }
       };
 
       const bindDynamicEvents = () => {
@@ -699,11 +721,24 @@
         if (addExpenseForm) addExpenseForm.addEventListener('submit', (e) => { e.preventDefault(); const label = document.getElementById('expLabel').value.trim(); const amount = Number(document.getElementById('expAmount').value); const cadence = document.getElementById('expCadence').value; if (!label || isNaN(amount) || amount <= 0) return; state.budget.expenses.unshift({ id: uid(), label, amount, cadence }); save(); render(); });
       };
 
+      const resetAll = () => {
+        clearInterval(pomoInterval); pomoInterval = null;
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = createDefaultState();
+        save();
+        const box = document.getElementById('errorBox');
+        if (box) box.classList.add('hidden');
+        renderHeaderQuote();
+        render();
+        toast('Démo réinitialisée !');
+      };
+
       const bindGlobalEvents = () => {
         document.getElementById('mainNav').addEventListener('click', (e) => { const btn = e.target.closest('.nav-tab'); if (!btn) return; state.activeTab = btn.dataset.tab; save(); render(); });
         document.getElementById('newQuoteBtn').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length; save(); renderHeaderQuote(); });
         document.getElementById('exportJsonBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `aura-studio-${getLocalDayKey()}.json`; a.click(); URL.revokeObjectURL(url); toast('Export JSON téléchargé.'); });
-        document.getElementById('resetDemoBtn').addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state = createDefaultState(); save(); renderHeaderQuote(); render(); toast('Démo réinitialisée !'); });
+        document.getElementById('resetDemoBtn').addEventListener('click', resetAll);
+        document.getElementById('repairBtn').addEventListener('click', resetAll);
 
         const main = document.getElementById('appMain');
         main.addEventListener('submit', (e) => {
@@ -780,11 +815,15 @@
         });
       };
 
+      window.addEventListener('error', (e) => showError(e.error || e.message));
+
       const init = () => {
-        try {
-          renderHeaderQuote(); updateClock(); setInterval(updateClock, 1000);
-          fetchTemp(); bindGlobalEvents(); render();
-        } catch (err) {}
+        renderHeaderQuote();
+        updateClock();
+        setInterval(updateClock, 1000);
+        fetchTemp();
+        bindGlobalEvents();
+        render();
       };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
