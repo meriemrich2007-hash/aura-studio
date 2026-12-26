@@ -135,7 +135,6 @@
       <button type="button" data-tab="uni" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Université</button>
       <button type="button" data-tab="pomodoro" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Pomodoro</button>
       <button type="button" data-tab="budget" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Budget</button>
-      <button type="button" data-tab="personal" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Vie perso</button>
     </div>
   </nav>
 
@@ -143,7 +142,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v9_gold';
+      const STORAGE_KEY = 'aura_studio_v10_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -155,34 +154,6 @@
         '“We are Groot.” — Groot',
         '“Wakanda Forever.” — T’Challa',
         '“It’s not about how much we lost. It’s about how much we have left.” — Tony Stark'
-      ];
-
-      const DEFAULT_UNIVERSE_ITEMS = [
-        { id: 'u1', group: 'Phase 1', title: 'Iron Man (2008)', watched: false },
-        { id: 'u2', group: 'Phase 1', title: 'The Incredible Hulk (2008)', watched: false },
-        { id: 'u3', group: 'Phase 1', title: 'Iron Man 2 (2010)', watched: false },
-        { id: 'u4', group: 'Phase 1', title: 'Thor (2011)', watched: false },
-        { id: 'u5', group: 'Phase 1', title: 'Captain America: The First Avenger (2011)', watched: false },
-        { id: 'u6', group: 'Phase 1', title: 'The Avengers (2012)', watched: false },
-        { id: 'u7', group: 'Phase 2', title: 'Iron Man 3 (2013)', watched: false },
-        { id: 'u8', group: 'Phase 2', title: 'Thor: The Dark World (2013)', watched: false },
-        { id: 'u9', group: 'Phase 2', title: 'Captain America: The Winter Soldier (2014)', watched: false },
-        { id: 'u10', group: 'Phase 2', title: 'Guardians of the Galaxy (2014)', watched: false },
-        { id: 'u11', group: 'Phase 2', title: 'Avengers: Age of Ultron (2015)', watched: false },
-        { id: 'u12', group: 'Phase 2', title: 'Ant-Man (2015)', watched: false },
-        { id: 'u13', group: 'Phase 3', title: 'Captain America: Civil War (2016)', watched: false },
-        { id: 'u14', group: 'Phase 3', title: 'Doctor Strange (2016)', watched: false },
-        { id: 'u15', group: 'Phase 3', title: 'Avengers: Infinity War (2018)', watched: false },
-        { id: 'u16', group: 'Phase 3', title: 'Avengers: Endgame (2019)', watched: false },
-        { id: 'u17', group: 'Phase 4', title: 'Black Widow (2021)', watched: false },
-        { id: 'u18', group: 'Phase 4', title: 'Spider-Man: No Way Home (2021)', watched: false },
-        { id: 'u19', group: 'Phase 5', title: 'Guardians of the Galaxy Vol. 3 (2023)', watched: false },
-        { id: 'u20', group: 'Phase 5', title: 'Deadpool & Wolverine (2024)', watched: false },
-        { id: 'u21', group: 'Phase 6', title: 'The Fantastic Four: First Steps (2025)', watched: false },
-        { id: 'u22', group: 'X-Men', title: 'X-Men (2000)', watched: false },
-        { id: 'u23', group: 'X-Men', title: 'X2 (2003)', watched: false },
-        { id: 'u24', group: 'X-Men', title: 'X-Men: Days of Future Past (2014)', watched: false },
-        { id: 'u25', group: 'X-Men', title: 'Logan (2017)', watched: false }
       ];
 
       const getLocalDayKey = (date = new Date()) => {
@@ -215,6 +186,7 @@
       const safeGet = () => {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY)
+            || window.localStorage.getItem('aura_studio_v9_gold')
             || window.localStorage.getItem('aura_studio_v8_gold')
             || window.localStorage.getItem('aura_studio_v7_gold')
             || window.localStorage.getItem('aura_studio_v6_gold')
@@ -325,13 +297,6 @@
             { id: 'e1', label: 'Loyer / Kot', amount: 350, cadence: 'monthly' },
             { id: 'e2', label: 'Courses', amount: 62, cadence: 'once' }
           ]
-        },
-        personal: {
-          movies: [{ id: 'fm1', title: 'Dune: Part Two', year: '2024', watched: true }],
-          universeTab: 'Phase 1',
-          universeItems: DEFAULT_UNIVERSE_ITEMS.map((x) => ({ ...x })),
-          books: [{ id: 'bk1', title: 'Atomic Habits', author: 'James Clear', status: 'En cours' }],
-          crafts: [{ id: 'cr1', title: 'Écharpe beige chunky', progress: '40%' }]
         }
       });
 
@@ -371,15 +336,7 @@
         if (!Array.isArray(s.gradeSubjects)) s.gradeSubjects = [];
         if (!s.budget) s.budget = { monthlyBudget: 650, savedAmount: 0, expenses: [] };
         if (!Array.isArray(s.budget.expenses)) s.budget.expenses = [];
-
-        if (!s.personal) s.personal = {};
-        if (!Array.isArray(s.personal.movies)) s.personal.movies = [];
-        if (!Array.isArray(s.personal.universeItems) || s.personal.universeItems.length === 0) {
-          s.personal.universeItems = DEFAULT_UNIVERSE_ITEMS.map((x) => ({ ...x }));
-        }
-        if (!s.personal.universeTab) s.personal.universeTab = 'Phase 1';
-        if (!Array.isArray(s.personal.books)) s.personal.books = [];
-        if (!Array.isArray(s.personal.crafts)) s.personal.crafts = [];
+        if (s.activeTab === 'personal') s.activeTab = 'today';
       };
 
       let state = safeGet() || createDefaultState();
@@ -633,41 +590,12 @@
         return `<div class="space-y-5"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Budget mensuel</div><input id="monthlyBudgetInput" type="number" step="0.01" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Dépenses totales</div><div class="text-2xl font-bold mt-2">-${totalSpent.toFixed(2)} €</div><div class="text-[11px] text-taupe">Mensuelles ${monthlyTotal.toFixed(0)} € · Ponctuelles ${onceTotal.toFixed(0)} €</div></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Économisé (saisi)</div><input id="savedAmountInput" type="number" step="0.01" value="${savedAmount}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Reste disponible</div><div class="text-2xl font-bold mt-2 ${remaining < 0 ? 'text-red-700' : 'text-gold'}">${remaining.toFixed(2)} €</div></div></div><section class="mosaic-card rounded-3xl p-5 space-y-4"><h3 class="text-base font-bold text-espresso">Ajouter une dépense</h3><form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2"><input id="expLabel" type="text" placeholder="Ex: Courses, Spotify..." class="studio-input sm:col-span-2 rounded-xl px-3 py-2 text-sm" required /><input id="expAmount" type="number" step="0.01" placeholder="Montant (€)" class="studio-input rounded-xl px-3 py-2 text-sm" required /><div class="flex gap-2"><select id="expCadence" class="studio-input flex-1 rounded-xl px-2.5 py-2 text-sm"><option value="monthly">Mensuelle</option><option value="once">Ponctuelle</option></select><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></div></form><div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderExpenseList('monthly', 'Dépenses mensuelles (récurrentes)')}${renderExpenseList('once', 'Dépenses ponctuelles (une fois)')}</div></section></div>`;
       };
 
-      const renderPersonal = () => {
-        const p = state.personal;
-        const groups = ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4', 'Phase 5', 'Phase 6', 'X-Men'];
-        const activeGroup = groups.includes(p.universeTab) ? p.universeTab : 'Phase 1';
-        const groupItems = p.universeItems.filter((u) => u.group === activeGroup);
-
-        return `
-          <div class="space-y-5">
-            <section class="mosaic-card rounded-3xl p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="text-lg font-bold text-espresso">Marvel Universe & X-Men</h2><p class="text-xs text-taupe">Coche ce que tu as vu ou réinitialise l’ordre pour refaire le marathon.</p></div>
-                <button type="button" data-action="reset-universe" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Réinitialiser l’ordre</button>
-              </div>
-              <div class="flex flex-wrap gap-1.5">${groups.map((g) => `<button type="button" data-action="universe-tab" data-group="${g}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${g === activeGroup ? 'btn-primary' : 'btn-secondary'}">${g}</button>`).join('')}</div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${groupItems.map((m, idx) => `<button type="button" data-action="toggle-universe" data-id="${m.id}" class="prayer-pill ${m.watched ? 'prayed' : ''} text-left px-3.5 py-3 rounded-2xl flex justify-between items-center"><span class="text-sm font-semibold">${idx + 1}. ${escapeHtml(m.title)}</span><span class="text-xs font-bold">${m.watched ? 'Vu ✓' : 'À voir'}</span></button>`).join('')}</div>
-            </section>
-            <section class="mosaic-card rounded-3xl p-5 space-y-3">
-              <h3 class="text-base font-bold text-espresso">Films en général</h3>
-              <form id="addMovieForm" class="flex flex-wrap gap-2"><input id="movieTitle" type="text" placeholder="Titre du film..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="movieYear" type="text" placeholder="Année" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button></form>
-              <div class="space-y-2">${p.movies.map((m) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${m.watched ? 'checked' : ''} data-action="toggle-movie" data-id="${m.id}" class="w-4 h-4" /><span class="${m.watched ? 'line-through text-taupe' : 'font-medium'}">${escapeHtml(m.title)} ${m.year ? '(' + escapeHtml(m.year) + ')' : ''}</span></label><button type="button" data-action="del-movie" data-id="${m.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div>
-            </section>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Livres</h3><form id="addBookForm" class="flex flex-wrap gap-2"><input id="bookTitle" type="text" placeholder="Titre..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="bookAuthor" type="text" placeholder="Auteur..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button></form><div class="space-y-2">${p.books.map((b) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(b.title)}</strong> <span class="text-taupe text-xs">${escapeHtml(b.author)}</span></div><button type="button" data-action="del-book" data-id="${b.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div></section>
-              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Projets manuels (crochet, etc.)</h3><form id="addCraftForm" class="flex flex-wrap gap-2"><input id="craftTitle" type="text" placeholder="Projet..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="craftProgress" type="text" placeholder="Ex: 40%" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button></form><div class="space-y-2">${p.crafts.map((c) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(c.title)}</strong> <span class="text-gold text-xs font-semibold">${escapeHtml(c.progress)}</span></div><button type="button" data-action="del-craft" data-id="${c.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div></section>
-            </div>
-          </div>
-        `;
-      };
-
       const render = () => {
         ensureStateShape(state);
         updateNavStyles();
         const main = document.getElementById('appMain');
         if (!main) return;
-        const map = { today: renderToday, uni: renderUni, pomodoro: renderPomodoro, budget: renderBudget, personal: renderPersonal };
+        const map = { today: renderToday, uni: renderUni, pomodoro: renderPomodoro, budget: renderBudget };
         main.innerHTML = (map[state.activeTab] || renderToday)();
         bindDynamicEvents();
       };
@@ -715,167 +643,4 @@
           e.preventDefault();
           const parsed = parseIcsEvents(document.getElementById('icsPasteArea').value.trim());
           if (!parsed.length) { toast('Aucun événement VEVENT détecté.'); return; }
-          state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
-          state.calendar.icsStatus = `${parsed.length} événement(s) importé(s).`;
-          save(); render(); toast('Horaire importé !');
-        });
-
-        const addSubjectForm = document.getElementById('addSubjectForm');
-        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('newSubjectName').value.trim(); const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0); if (!name) return; const id = uid(); state.gradeSubjects.push({ id, name, credits, assessments: [] }); state.selectedSubjectId = id; save(); render(); });
-        const addAssessmentForm = document.getElementById('addAssessmentForm');
-        if (addAssessmentForm) addAssessmentForm.addEventListener('submit', (e) => { e.preventDefault(); const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (!subj) return; const label = document.getElementById('assessLabel').value.trim(); const score = Number(document.getElementById('assessScore').value); const max = Math.max(1, Number(document.getElementById('assessMax').value) || 20); if (!label || isNaN(score)) return; subj.assessments.push({ id: uid(), label, score, max, weight: 100, overrideGrade: '' }); save(); render(); });
-        const addDeadlineForm = document.getElementById('addDeadlineForm');
-        if (addDeadlineForm) addDeadlineForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('deadlineText').value.trim(); const due = document.getElementById('deadlineDate').value; if (!text || !due) return; state.deadlines.push({ id: uid(), text, due, done: false }); save(); render(); });
-        const addStudyForm = document.getElementById('addStudyForm');
-        if (addStudyForm) addStudyForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('studyText').value.trim(); if (!text) return; state.studyPlan.push({ id: uid(), text, done: false }); save(); render(); });
-
-        const applyPomoDurations = () => {
-          clearInterval(pomoInterval); pomoInterval = null;
-          const focusMin = Math.max(1, Number(document.getElementById('pomoFocusInput').value) || 25);
-          const breakMin = Math.max(1, Number(document.getElementById('pomoBreakInput').value) || 5);
-          const targetCycles = Math.max(1, Number(document.getElementById('pomoTargetInput').value) || 4);
-          state.pomodoro.focusMin = focusMin; state.pomodoro.breakMin = breakMin; state.pomodoro.targetCycles = targetCycles;
-          const mins = state.pomodoro.phase === 'focus' ? focusMin : breakMin;
-          state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60;
-          save(); render();
-        };
-        ['pomoFocusInput', 'pomoBreakInput', 'pomoTargetInput'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('change', applyPomoDurations); });
-        const startBtn = document.getElementById('pomoStartBtn');
-        if (startBtn) startBtn.addEventListener('click', () => {
-          if (pomoInterval) return;
-          pomoInterval = setInterval(() => {
-            if (state.pomodoro.remainingSec > 0) {
-              state.pomodoro.remainingSec -= 1;
-              const disp = document.getElementById('pomoDisplay');
-              if (disp) disp.textContent = formatMMSS(state.pomodoro.remainingSec);
-            } else {
-              clearInterval(pomoInterval); pomoInterval = null; playChime();
-              if (state.pomodoro.phase === 'focus') { state.pomodoro.completedCycles += 1; state.pomodoro.phase = 'break'; state.pomodoro.durationSec = state.pomodoro.breakMin * 60; state.pomodoro.remainingSec = state.pomodoro.breakMin * 60; }
-              else { state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; }
-              save(); render();
-            }
-          }, 1000);
-        });
-        const pauseBtn = document.getElementById('pomoPauseBtn');
-        if (pauseBtn) pauseBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; save(); });
-        const resetBtn = document.getElementById('pomoResetBtn');
-        if (resetBtn) resetBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; save(); render(); });
-        const switchBtn = document.getElementById('pomoSwitchBtn');
-        if (switchBtn) switchBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = state.pomodoro.phase === 'focus' ? 'break' : 'focus'; const mins = state.pomodoro.phase === 'focus' ? state.pomodoro.focusMin : state.pomodoro.breakMin; state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60; save(); render(); });
-
-        const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
-        if (monthlyBudgetInput) monthlyBudgetInput.addEventListener('change', (e) => { state.budget.monthlyBudget = Math.max(0, Number(e.target.value) || 0); save(); render(); });
-        const savedAmountInput = document.getElementById('savedAmountInput');
-        if (savedAmountInput) savedAmountInput.addEventListener('change', (e) => { state.budget.savedAmount = Math.max(0, Number(e.target.value) || 0); save(); render(); });
-        const addExpenseForm = document.getElementById('addExpenseForm');
-        if (addExpenseForm) addExpenseForm.addEventListener('submit', (e) => { e.preventDefault(); const label = document.getElementById('expLabel').value.trim(); const amount = Number(document.getElementById('expAmount').value); const cadence = document.getElementById('expCadence').value; if (!label || isNaN(amount) || amount <= 0) return; state.budget.expenses.unshift({ id: uid(), label, amount, cadence }); save(); render(); });
-
-        const addMovieForm = document.getElementById('addMovieForm');
-        if (addMovieForm) addMovieForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('movieTitle').value.trim(); const year = document.getElementById('movieYear').value.trim(); if (!title) return; state.personal.movies.unshift({ id: uid(), title, year, watched: false }); save(); render(); });
-        const addBookForm = document.getElementById('addBookForm');
-        if (addBookForm) addBookForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('bookTitle').value.trim(); const author = document.getElementById('bookAuthor').value.trim(); if (!title) return; state.personal.books.unshift({ id: uid(), title, author, status: 'En cours' }); save(); render(); });
-        const addCraftForm = document.getElementById('addCraftForm');
-        if (addCraftForm) addCraftForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('craftTitle').value.trim(); const progress = document.getElementById('craftProgress').value.trim() || '0%'; if (!title) return; state.personal.crafts.unshift({ id: uid(), title, progress }); save(); render(); });
-      };
-
-      const bindGlobalEvents = () => {
-        document.getElementById('mainNav').addEventListener('click', (e) => { const btn = e.target.closest('.nav-tab'); if (!btn) return; state.activeTab = btn.dataset.tab; save(); render(); });
-        document.getElementById('newQuoteBtn').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length; save(); renderHeaderQuote(); });
-        document.getElementById('exportJsonBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `aura-studio-${getLocalDayKey()}.json`; a.click(); URL.revokeObjectURL(url); toast('Export JSON téléchargé.'); });
-        document.getElementById('resetDemoBtn').addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state = createDefaultState(); save(); renderHeaderQuote(); render(); toast('Démo réinitialisée !'); });
-
-        const main = document.getElementById('appMain');
-        main.addEventListener('submit', (e) => {
-          const form = e.target.closest('form[data-action="add-week-task"]');
-          if (!form) return;
-          e.preventDefault();
-          const day = form.dataset.day;
-          const text = (form.querySelector('input') || {}).value || '';
-          if (!text.trim() || !state.weeklyTodo.days[day]) return;
-          state.weeklyTodo.days[day].push({ id: uid(), text: text.trim(), done: false });
-          save(); render();
-        });
-
-        main.addEventListener('click', (e) => {
-          const el = e.target.closest('[data-action]');
-          if (!el) return;
-          const act = el.dataset.action, id = el.dataset.id;
-
-          if (act === 'go-calendar-tab') { state.activeTab = 'uni'; save(); render(); }
-          else if (act === 'cal-view') { state.calendar.view = el.dataset.view; save(); render(); }
-          else if (act === 'cal-today') { state.calendar.anchorDate = getLocalDayKey(); save(); render(); }
-          else if (act === 'cal-pick-day') { state.calendar.anchorDate = el.dataset.date; state.calendar.view = 'day'; save(); render(); }
-          else if (act === 'cal-prev' || act === 'cal-next') {
-            const delta = act === 'cal-next' ? 1 : -1;
-            const d = new Date(state.calendar.anchorDate + 'T12:00:00');
-            if (state.calendar.view === 'month') d.setMonth(d.getMonth() + delta);
-            else if (state.calendar.view === 'week') d.setDate(d.getDate() + 7 * delta);
-            else d.setDate(d.getDate() + delta);
-            state.calendar.anchorDate = getLocalDayKey(d); save(); render();
-          } else if (act === 'insert-block-before' || act === 'insert-block-after') { insertScheduleBlock(el.dataset.date, parseInt(el.dataset.idx, 10), false); }
-          else if (act === 'toggle-event-lock') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.locked = !ev.locked; save(); render(); } }
-          else if (act === 'del-event') { state.calendar.events = state.calendar.events.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'select-subject') { state.selectedSubjectId = id; save(); render(); }
-          else if (act === 'del-subject') { state.gradeSubjects = state.gradeSubjects.filter((s) => s.id !== id); state.selectedSubjectId = (state.gradeSubjects[0] || {}).id || ''; save(); render(); }
-          else if (act === 'del-assess') { const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (subj) { subj.assessments = subj.assessments.filter((a) => a.id !== id); save(); render(); } }
-          else if (act === 'del-deadline') { state.deadlines = state.deadlines.filter((d) => d.id !== id); save(); render(); }
-          else if (act === 'del-study') { state.studyPlan = state.studyPlan.filter((s) => s.id !== id); save(); render(); }
-          else if (act === 'del-expense') { state.budget.expenses = state.budget.expenses.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'universe-tab') { state.personal.universeTab = el.dataset.group; save(); render(); }
-          else if (act === 'toggle-universe') { const m = state.personal.universeItems.find((x) => x.id === id); if (m) { m.watched = !m.watched; save(); render(); } }
-          else if (act === 'reset-universe') { state.personal.universeItems.forEach((m) => { m.watched = false; }); save(); render(); toast('Ordre Marvel & X-Men réinitialisé.'); }
-          else if (act === 'del-movie') { state.personal.movies = state.personal.movies.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'del-book') { state.personal.books = state.personal.books.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'del-craft') { state.personal.crafts = state.personal.crafts.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'toggle-prayer') { const p = state.religion.prayers.find((x) => x.id === id); if (p) { p.done = !p.done; save(); render(); } }
-          else if (act === 'reset-religion-now') { archiveAndResetReligion(state, true); save(); render(); }
-          else if (act === 'toggle-religion-history') { state.religion.showHistory = !state.religion.showHistory; save(); render(); }
-          else if (act === 'del-rel-custom') { state.religion.custom = state.religion.custom.filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'toggle-week-task') { const t = (state.weeklyTodo.days[el.dataset.day] || []).find((x) => x.id === id); if (t) { t.done = el.checked; save(); render(); } }
-          else if (act === 'del-week-task') { state.weeklyTodo.days[el.dataset.day] = (state.weeklyTodo.days[el.dataset.day] || []).filter((x) => x.id !== id); save(); render(); }
-          else if (act === 'toggle-week-history') { state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory; save(); render(); }
-          else if (act === 'archive-week-now') {
-            const hasTasks = WEEK_DAYS.some((d) => (state.weeklyTodo.days[d] || []).length > 0);
-            if (!hasTasks) { toast('Aucune tâche à archiver.'); return; }
-            state.weeklyTodo.history = [{ id: uid(), weekKey: state.weeklyTodo.weekKey, archivedAt: new Date().toLocaleDateString('fr-BE'), days: JSON.parse(JSON.stringify(state.weeklyTodo.days)) }, ...(state.weeklyTodo.history || [])].slice(0, 16);
-            state.weeklyTodo.days = createEmptyWeekDays(); save(); render(); toast('Semaine archivée !');
-          } else if (act === 'del-habit') { state.habits = state.habits.filter((h) => h.id !== id); save(); render(); }
-        });
-
-        main.addEventListener('change', (e) => {
-          const el = e.target, act = el.dataset.action, id = el.dataset.id;
-          if (!act) return;
-          if (act === 'toggle-habit') { const h = state.habits.find((x) => x.id === id); if (h) { h.days[parseInt(el.dataset.day, 10)] = el.checked; save(); render(); } }
-          else if (act === 'toggle-rel-custom') { const x = state.religion.custom.find((i) => i.id === id); if (x) { x.done = el.checked; save(); } }
-          else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); render(); } }
-          else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); render(); } }
-          else if (act === 'toggle-movie') { const m = state.personal.movies.find((x) => x.id === id); if (m) { m.watched = el.checked; save(); render(); } }
-          else if (act === 'edit-subject-credits') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.credits = Math.max(0, Number(el.value) || 0); save(); render(); } }
-          else if (act === 'edit-assess') {
-            const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
-            const a = subj && subj.assessments.find((x) => x.id === id);
-            if (a) { const f = el.dataset.field; a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value); save(); render(); }
-          }
-        });
-
-        main.addEventListener('input', (e) => {
-          const el = e.target, act = el.dataset.action, id = el.dataset.id;
-          if (act === 'edit-event-time') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.time = el.value; save(); } }
-          else if (act === 'edit-event-title') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.title = el.value; save(); } }
-          else if (act === 'edit-subject-name') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.name = el.value; save(); } }
-        });
-      };
-
-      const init = () => {
-        try {
-          renderHeaderQuote(); updateClock(); setInterval(updateClock, 1000);
-          fetchTemp(); bindGlobalEvents(); render();
-        } catch (err) {}
-      };
-
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-      else init();
-    })();
-  </script>
-</body>
-</html>
+          state.calendar.events = [...state.calendar.events
