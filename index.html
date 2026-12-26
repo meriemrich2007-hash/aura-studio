@@ -143,7 +143,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v8_gold';
+      const STORAGE_KEY = 'aura_studio_v9_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -155,6 +155,34 @@
         '“We are Groot.” — Groot',
         '“Wakanda Forever.” — T’Challa',
         '“It’s not about how much we lost. It’s about how much we have left.” — Tony Stark'
+      ];
+
+      const DEFAULT_UNIVERSE_ITEMS = [
+        { id: 'u1', group: 'Phase 1', title: 'Iron Man (2008)', watched: false },
+        { id: 'u2', group: 'Phase 1', title: 'The Incredible Hulk (2008)', watched: false },
+        { id: 'u3', group: 'Phase 1', title: 'Iron Man 2 (2010)', watched: false },
+        { id: 'u4', group: 'Phase 1', title: 'Thor (2011)', watched: false },
+        { id: 'u5', group: 'Phase 1', title: 'Captain America: The First Avenger (2011)', watched: false },
+        { id: 'u6', group: 'Phase 1', title: 'The Avengers (2012)', watched: false },
+        { id: 'u7', group: 'Phase 2', title: 'Iron Man 3 (2013)', watched: false },
+        { id: 'u8', group: 'Phase 2', title: 'Thor: The Dark World (2013)', watched: false },
+        { id: 'u9', group: 'Phase 2', title: 'Captain America: The Winter Soldier (2014)', watched: false },
+        { id: 'u10', group: 'Phase 2', title: 'Guardians of the Galaxy (2014)', watched: false },
+        { id: 'u11', group: 'Phase 2', title: 'Avengers: Age of Ultron (2015)', watched: false },
+        { id: 'u12', group: 'Phase 2', title: 'Ant-Man (2015)', watched: false },
+        { id: 'u13', group: 'Phase 3', title: 'Captain America: Civil War (2016)', watched: false },
+        { id: 'u14', group: 'Phase 3', title: 'Doctor Strange (2016)', watched: false },
+        { id: 'u15', group: 'Phase 3', title: 'Avengers: Infinity War (2018)', watched: false },
+        { id: 'u16', group: 'Phase 3', title: 'Avengers: Endgame (2019)', watched: false },
+        { id: 'u17', group: 'Phase 4', title: 'Black Widow (2021)', watched: false },
+        { id: 'u18', group: 'Phase 4', title: 'Spider-Man: No Way Home (2021)', watched: false },
+        { id: 'u19', group: 'Phase 5', title: 'Guardians of the Galaxy Vol. 3 (2023)', watched: false },
+        { id: 'u20', group: 'Phase 5', title: 'Deadpool & Wolverine (2024)', watched: false },
+        { id: 'u21', group: 'Phase 6', title: 'The Fantastic Four: First Steps (2025)', watched: false },
+        { id: 'u22', group: 'X-Men', title: 'X-Men (2000)', watched: false },
+        { id: 'u23', group: 'X-Men', title: 'X2 (2003)', watched: false },
+        { id: 'u24', group: 'X-Men', title: 'X-Men: Days of Future Past (2014)', watched: false },
+        { id: 'u25', group: 'X-Men', title: 'Logan (2017)', watched: false }
       ];
 
       const getLocalDayKey = (date = new Date()) => {
@@ -187,6 +215,7 @@
       const safeGet = () => {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY)
+            || window.localStorage.getItem('aura_studio_v8_gold')
             || window.localStorage.getItem('aura_studio_v7_gold')
             || window.localStorage.getItem('aura_studio_v6_gold')
             || window.localStorage.getItem('aura_studio_v5_gold');
@@ -282,80 +311,25 @@
           ]
         },
         gradeSubjects: [
-          {
-            id: 'chim-gen', name: 'Chimie générale', credits: 6,
-            assessments: [
-              { id: 'a1', label: 'Interro 1', score: 14, max: 20, weight: 30, overrideGrade: '' },
-              { id: 'a2', label: 'TP 1', score: 16, max: 20, weight: 20, overrideGrade: '' }
-            ]
-          },
-          {
-            id: 'math-1', name: 'Mathématiques 1', credits: 5,
-            assessments: [
-              { id: 'a3', label: 'Test continu', score: 12, max: 20, weight: 40, overrideGrade: '' }
-            ]
-          },
-          {
-            id: 'bio-mol', name: 'Biologie moléculaire', credits: 4,
-            assessments: []
-          }
+          { id: 'chim-gen', name: 'Chimie générale', credits: 6, assessments: [{ id: 'a1', label: 'Interro 1', score: 14, max: 20, weight: 30, overrideGrade: '' }] },
+          { id: 'math-1', name: 'Mathématiques 1', credits: 5, assessments: [] },
+          { id: 'bio-mol', name: 'Biologie moléculaire', credits: 4, assessments: [] }
         ],
         selectedSubjectId: 'chim-gen',
-        deadlines: [
-          { id: 'd1', text: 'Rapport TP1 Chimie générale', due: '2026-12-30', done: false },
-          { id: 'd2', text: 'Devoir Fonctions & Limites', due: '2027-01-04', done: false }
-        ],
-        studyPlan: [
-          { id: 'sp1', text: 'Relire synthèse ADN sur Goodnotes', done: false },
-          { id: 'sp2', text: 'Refaire série d’exercices Maths 1', done: false }
-        ],
-        pomodoro: {
-          focusMin: 25, breakMin: 5, targetCycles: 4, completedCycles: 0,
-          phase: 'focus', durationSec: 25 * 60, remainingSec: 25 * 60
-        },
+        deadlines: [{ id: 'd1', text: 'Rapport TP1 Chimie générale', due: '2026-12-30', done: false }],
+        studyPlan: [{ id: 'sp1', text: 'Relire synthèse ADN sur Goodnotes', done: false }],
+        pomodoro: { focusMin: 25, breakMin: 5, targetCycles: 4, completedCycles: 0, phase: 'focus', durationSec: 25 * 60, remainingSec: 25 * 60 },
         budget: {
-          monthlyBudget: 650,
-          savedAmount: 120,
+          monthlyBudget: 650, savedAmount: 120,
           expenses: [
             { id: 'e1', label: 'Loyer / Kot', amount: 350, cadence: 'monthly' },
-            { id: 'e2', label: 'Abonnement transport', amount: 45, cadence: 'monthly' },
-            { id: 'e3', label: 'Courses', amount: 62, cadence: 'once' },
-            { id: 'e4', label: 'Café / Librairie', amount: 18, cadence: 'once' }
+            { id: 'e2', label: 'Courses', amount: 62, cadence: 'once' }
           ]
         },
         personal: {
-          movies: [
-            { id: 'fm1', title: 'Dune: Part Two', year: '2024', watched: true },
-            { id: 'fm2', title: 'Oppenheimer', year: '2023', watched: false }
-          ],
+          movies: [{ id: 'fm1', title: 'Dune: Part Two', year: '2024', watched: true }],
           universeTab: 'Phase 1',
-          universeItems: [
-            { id: 'u1', group: 'Phase 1', title: 'Iron Man (2008)', watched: true },
-            { id: 'u2', group: 'Phase 1', title: 'The Incredible Hulk (2008)', watched: false },
-            { id: 'u3', group: 'Phase 1', title: 'Iron Man 2 (2010)', watched: false },
-            { id: 'u4', group: 'Phase 1', title: 'Thor (2011)', watched: false },
-            { id: 'u5', group: 'Phase 1', title: 'Captain America: The First Avenger (2011)', watched: false },
-            { id: 'u6', group: 'Phase 1', title: 'The Avengers (2012)', watched: false },
-            { id: 'u7', group: 'Phase 2', title: 'Iron Man 3 (2013)', watched: false },
-            { id: 'u8', group: 'Phase 2', title: 'Thor: The Dark World (2013)', watched: false },
-            { id: 'u9', group: 'Phase 2', title: 'Captain America: The Winter Soldier (2014)', watched: false },
-            { id: 'u10', group: 'Phase 2', title: 'Guardians of the Galaxy (2014)', watched: false },
-            { id: 'u11', group: 'Phase 2', title: 'Avengers: Age of Ultron (2015)', watched: false },
-            { id: 'u12', group: 'Phase 2', title: 'Ant-Man (2015)', watched: false },
-            { id: 'u13', group: 'Phase 3', title: 'Captain America: Civil War (2016)', watched: false },
-            { id: 'u14', group: 'Phase 3', title: 'Doctor Strange (2016)', watched: false },
-            { id: 'u15', group: 'Phase 3', title: 'Avengers: Infinity War (2018)', watched: false },
-            { id: 'u16', group: 'Phase 3', title: 'Avengers: Endgame (2019)', watched: false },
-            { id: 'u17', group: 'Phase 4', title: 'Black Widow (2021)', watched: false },
-            { id: 'u18', group: 'Phase 4', title: 'Spider-Man: No Way Home (2021)', watched: false },
-            { id: 'u19', group: 'Phase 5', title: 'Guardians of the Galaxy Vol. 3 (2023)', watched: false },
-            { id: 'u20', group: 'Phase 5', title: 'Deadpool & Wolverine (2024)', watched: false },
-            { id: 'u21', group: 'Phase 6', title: 'The Fantastic Four: First Steps (2025)', watched: false },
-            { id: 'u22', group: 'X-Men', title: 'X-Men (2000)', watched: false },
-            { id: 'u23', group: 'X-Men', title: 'X2 (2003)', watched: false },
-            { id: 'u24', group: 'X-Men', title: 'X-Men: Days of Future Past (2014)', watched: false },
-            { id: 'u25', group: 'X-Men', title: 'Logan (2017)', watched: false }
-          ],
+          universeItems: DEFAULT_UNIVERSE_ITEMS.map((x) => ({ ...x })),
           books: [{ id: 'bk1', title: 'Atomic Habits', author: 'James Clear', status: 'En cours' }],
           crafts: [{ id: 'cr1', title: 'Écharpe beige chunky', progress: '40%' }]
         }
@@ -397,6 +371,15 @@
         if (!Array.isArray(s.gradeSubjects)) s.gradeSubjects = [];
         if (!s.budget) s.budget = { monthlyBudget: 650, savedAmount: 0, expenses: [] };
         if (!Array.isArray(s.budget.expenses)) s.budget.expenses = [];
+
+        if (!s.personal) s.personal = {};
+        if (!Array.isArray(s.personal.movies)) s.personal.movies = [];
+        if (!Array.isArray(s.personal.universeItems) || s.personal.universeItems.length === 0) {
+          s.personal.universeItems = DEFAULT_UNIVERSE_ITEMS.map((x) => ({ ...x }));
+        }
+        if (!s.personal.universeTab) s.personal.universeTab = 'Phase 1';
+        if (!Array.isArray(s.personal.books)) s.personal.books = [];
+        if (!Array.isArray(s.personal.crafts)) s.personal.crafts = [];
       };
 
       let state = safeGet() || createDefaultState();
@@ -460,15 +443,12 @@
       const computeSubjectGrade = (subj) => {
         const list = subj.assessments || [];
         if (list.length === 0) return null;
-        let weightedSum = 0;
-        let totalWeight = 0;
+        let weightedSum = 0, totalWeight = 0;
         list.forEach((a) => {
           const max = Number(a.max) || 20;
           const score = Number(a.score) || 0;
           const computed20 = (score / max) * 20;
-          const grade = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade)))
-            ? Number(a.overrideGrade)
-            : computed20;
+          const grade = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade))) ? Number(a.overrideGrade) : computed20;
           const w = Number(a.weight) > 0 ? Number(a.weight) : 1;
           weightedSum += grade * w;
           totalWeight += w;
@@ -480,64 +460,12 @@
         const wt = state.weeklyTodo;
         const totalTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).length, 0);
         const doneTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).filter((t) => t.done).length, 0);
-
         const dayCards = WEEK_DAYS.map((day) => {
           const tasks = wt.days[day] || [];
-          return `
-            <div class="p-3 rounded-2xl bg-travertine border border-sand flex flex-col gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wide text-gold">${day}</span>
-                <span class="text-[11px] font-semibold text-taupe">${tasks.filter((t) => t.done).length}/${tasks.length}</span>
-              </div>
-              <form data-action="add-week-task" data-day="${day}" class="flex gap-1.5">
-                <input type="text" placeholder="Ajouter..." class="studio-input flex-1 min-w-0 rounded-xl px-2.5 py-1.5 text-xs" required />
-                <button type="submit" class="btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold">+</button>
-              </form>
-              <div class="space-y-1.5">
-                ${tasks.length === 0 ? `<p class="text-[11px] text-taupe italic">Rien de prévu</p>` : tasks.map((t) => `
-                  <div class="flex items-center justify-between gap-1.5 p-2 rounded-xl bg-white border border-sand/80">
-                    <label class="flex items-center gap-2 cursor-pointer text-xs min-w-0 flex-1">
-                      <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-week-task" data-day="${day}" data-id="${t.id}" class="w-3.5 h-3.5 shrink-0" />
-                      <span class="truncate ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(t.text)}</span>
-                    </label>
-                    <button type="button" data-action="del-week-task" data-day="${day}" data-id="${t.id}" class="text-[11px] text-taupe hover:text-brand shrink-0">✕</button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
+          return `<div class="p-3 rounded-2xl bg-travertine border border-sand flex flex-col gap-2.5"><div class="flex items-center justify-between"><span class="text-xs font-bold uppercase tracking-wide text-gold">${day}</span><span class="text-[11px] font-semibold text-taupe">${tasks.filter((t) => t.done).length}/${tasks.length}</span></div><form data-action="add-week-task" data-day="${day}" class="flex gap-1.5"><input type="text" placeholder="Ajouter..." class="studio-input flex-1 min-w-0 rounded-xl px-2.5 py-1.5 text-xs" required /><button type="submit" class="btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold">+</button></form><div class="space-y-1.5">${tasks.length === 0 ? `<p class="text-[11px] text-taupe italic">Rien de prévu</p>` : tasks.map((t) => `<div class="flex items-center justify-between gap-1.5 p-2 rounded-xl bg-white border border-sand/80"><label class="flex items-center gap-2 cursor-pointer text-xs min-w-0 flex-1"><input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-week-task" data-day="${day}" data-id="${t.id}" class="w-3.5 h-3.5 shrink-0" /><span class="truncate ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(t.text)}</span></label><button type="button" data-action="del-week-task" data-day="${day}" data-id="${t.id}" class="text-[11px] text-taupe hover:text-brand shrink-0">✕</button></div>`).join('')}</div></div>`;
         }).join('');
-
-        const historyHtml = !wt.showHistory ? '' : `
-          <div class="pt-4 border-t border-sand space-y-2.5">
-            <h3 class="text-sm font-bold text-espresso">Historique des semaines</h3>
-            ${wt.history.length === 0 ? `<p class="text-xs text-taupe">Aucune semaine archivée.</p>` : wt.history.map((h) => `
-              <details class="p-3 rounded-2xl bg-cream border border-sand">
-                <summary class="text-xs font-bold text-espresso cursor-pointer">${escapeHtml(h.weekKey)} · Archivée le ${escapeHtml(h.archivedAt)}</summary>
-                <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                  ${WEEK_DAYS.map((d) => `<div class="p-2 rounded-xl bg-white border border-sand text-xs"><div class="font-bold text-gold mb-1">${d}</div>${((h.days && h.days[d]) || []).map((it) => `<div class="${it.done ? 'line-through text-taupe' : 'text-espresso'}">• ${escapeHtml(it.text)}</div>`).join('') || '<div class="text-taupe italic">—</div>'}</div>`).join('')}
-                </div>
-              </details>
-            `).join('')}
-          </div>
-        `;
-
-        return `
-          <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-bold text-espresso">To-do list de la semaine (Lundi → Dimanche)</h2>
-                <p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · Reset auto chaque semaine (${doneTasks}/${totalTasks} faites).</p>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" data-action="archive-week-now" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Archiver la semaine</button>
-                <button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">${wt.showHistory ? 'Masquer l’historique' : `Historique (${wt.history.length})`}</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">${dayCards}</div>
-            ${historyHtml}
-          </section>
-        `;
+        const historyHtml = !wt.showHistory ? '' : `<div class="pt-4 border-t border-sand space-y-2.5"><h3 class="text-sm font-bold text-espresso">Historique des semaines</h3>${wt.history.length === 0 ? `<p class="text-xs text-taupe">Aucune semaine archivée.</p>` : wt.history.map((h) => `<details class="p-3 rounded-2xl bg-cream border border-sand"><summary class="text-xs font-bold text-espresso cursor-pointer">${escapeHtml(h.weekKey)} · Archivée le ${escapeHtml(h.archivedAt)}</summary><div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${WEEK_DAYS.map((d) => `<div class="p-2 rounded-xl bg-white border border-sand text-xs"><div class="font-bold text-gold mb-1">${d}</div>${((h.days && h.days[d]) || []).map((it) => `<div class="${it.done ? 'line-through text-taupe' : 'text-espresso'}">• ${escapeHtml(it.text)}</div>`).join('') || '<div class="text-taupe italic">—</div>'}</div>`).join('')}</div></details>`).join('')}</div>`;
+        return `<section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">To-do list de la semaine (Lundi → Dimanche)</h2><p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · Reset auto chaque semaine (${doneTasks}/${totalTasks} faites).</p></div><div class="flex gap-2"><button type="button" data-action="archive-week-now" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Archiver la semaine</button><button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">${wt.showHistory ? 'Masquer l’historique' : `Historique (${wt.history.length})`}</button></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">${dayCards}</div>${historyHtml}</section>`;
       };
 
       const renderToday = () => {
@@ -548,110 +476,35 @@
         state.habits.forEach((h) => h.days.forEach((d) => { if (d) checkedTotal++; }));
         const pct = maxTotal > 0 ? Math.round((checkedTotal / maxTotal) * 100) : 0;
 
-        const habitRows = state.habits.map((h) => `
-          <tr class="border-t border-sand/70">
-            <td class="py-2.5 pr-2 text-sm font-medium text-espresso">${escapeHtml(h.name)}</td>
-            ${h.days.map((done, idx) => `<td class="py-2.5 text-center"><input type="checkbox" ${done ? 'checked' : ''} data-action="toggle-habit" data-id="${h.id}" data-day="${idx}" class="w-4 h-4 cursor-pointer" /></td>`).join('')}
-            <td class="py-2.5 pl-2 text-right"><button type="button" data-action="del-habit" data-id="${h.id}" class="text-xs text-taupe hover:text-brand">✕</button></td>
-          </tr>
-        `).join('');
-
-        const prayerItems = state.religion.prayers.map((p) => `
-          <button type="button" data-action="toggle-prayer" data-id="${p.id}" class="prayer-pill ${p.done ? 'prayed' : ''} w-full px-3.5 py-3 rounded-2xl text-sm font-semibold flex items-center justify-between cursor-pointer">
-            <span>${escapeHtml(p.name)}</span>
-            <span class="text-xs font-bold">${p.done ? 'Priée ✓' : 'À prier'}</span>
-          </button>
-        `).join('');
-
-        const customRelItems = state.religion.custom.map((item) => `
-          <div class="flex items-center justify-between p-2 rounded-xl bg-travertine border border-sand">
-            <label class="flex items-center gap-2 cursor-pointer text-sm">
-              <input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle-rel-custom" data-id="${item.id}" class="w-4 h-4" />
-              <span>${escapeHtml(item.name)}</span>
-            </label>
-            <button type="button" data-action="del-rel-custom" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button>
-          </div>
-        `).join('');
-
-        const relHistoryHtml = !state.religion.showHistory ? '' : `
-          <div class="pt-3 border-t border-sand space-y-2">
-            <div class="text-xs font-bold text-taupe uppercase">Historique religion (14j)</div>
-            ${state.religion.history.length === 0 ? `<p class="text-xs text-taupe">Aucun jour archivé.</p>` : state.religion.history.map((h) => `
-              <div class="p-2.5 rounded-xl bg-cream border border-sand text-xs">
-                <div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${h.prayers.length}/5 prières</div>
-                <div class="text-taupe">${h.prayers.length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-
+        const habitRows = state.habits.map((h) => `<tr class="border-t border-sand/70"><td class="py-2.5 pr-2 text-sm font-medium text-espresso">${escapeHtml(h.name)}</td>${h.days.map((done, idx) => `<td class="py-2.5 text-center"><input type="checkbox" ${done ? 'checked' : ''} data-action="toggle-habit" data-id="${h.id}" data-day="${idx}" class="w-4 h-4 cursor-pointer" /></td>`).join('')}<td class="py-2.5 pl-2 text-right"><button type="button" data-action="del-habit" data-id="${h.id}" class="text-xs text-taupe hover:text-brand">✕</button></td></tr>`).join('');
+        const prayerItems = state.religion.prayers.map((p) => `<button type="button" data-action="toggle-prayer" data-id="${p.id}" class="prayer-pill ${p.done ? 'prayed' : ''} w-full px-3.5 py-3 rounded-2xl text-sm font-semibold flex items-center justify-between cursor-pointer"><span>${escapeHtml(p.name)}</span><span class="text-xs font-bold">${p.done ? 'Priée ✓' : 'À prier'}</span></button>`).join('');
+        const customRelItems = state.religion.custom.map((item) => `<div class="flex items-center justify-between p-2 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle-rel-custom" data-id="${item.id}" class="w-4 h-4" /><span>${escapeHtml(item.name)}</span></label><button type="button" data-action="del-rel-custom" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('');
+        const relHistoryHtml = !state.religion.showHistory ? '' : `<div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Historique religion (14j)</div>${state.religion.history.length === 0 ? `<p class="text-xs text-taupe">Aucun jour archivé.</p>` : state.religion.history.map((h) => `<div class="p-2.5 rounded-xl bg-cream border border-sand text-xs"><div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${h.prayers.length}/5 prières</div><div class="text-taupe">${h.prayers.length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div></div>`).join('')}</div>`;
         const blockRows = dayBlocks.length === 0
           ? `<div class="p-4 rounded-2xl bg-travertine border border-sand text-xs text-taupe">Aucun créneau aujourd’hui. Ajoute un bloc ci-dessous ou importe ton .ics dans <strong>Université</strong>.</div>`
-          : dayBlocks.map((b, idx) => `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
-                <input type="text" value="${escapeHtml(b.time)}" data-action="edit-event-time" data-id="${b.id}" class="studio-input rounded-xl px-2.5 py-1 text-xs font-semibold text-gold w-36 shrink-0" />
-                <input type="text" value="${escapeHtml(b.title)}" data-action="edit-event-title" data-id="${b.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 min-w-0" />
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button type="button" data-action="insert-block-before" data-date="${todayKey}" data-idx="${idx}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Avant</button>
-                <button type="button" data-action="insert-block-after" data-date="${todayKey}" data-idx="${idx + 1}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Après</button>
-                <button type="button" data-action="toggle-event-lock" data-id="${b.id}" class="btn-secondary text-[11px] px-2.5 py-1 rounded-xl font-semibold">${b.locked ? '🔒 Cours' : '🔓 Perso'}</button>
-                <button type="button" data-action="del-event" data-id="${b.id}" class="text-xs text-taupe hover:text-brand px-1.5">✕</button>
-              </div>
-            </div>
-          `).join('');
+          : dayBlocks.map((b, idx) => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}"><div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0"><input type="text" value="${escapeHtml(b.time)}" data-action="edit-event-time" data-id="${b.id}" class="studio-input rounded-xl px-2.5 py-1 text-xs font-semibold text-gold w-36 shrink-0" /><input type="text" value="${escapeHtml(b.title)}" data-action="edit-event-title" data-id="${b.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 min-w-0" /></div><div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" data-action="insert-block-before" data-date="${todayKey}" data-idx="${idx}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Avant</button><button type="button" data-action="insert-block-after" data-date="${todayKey}" data-idx="${idx + 1}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Après</button><button type="button" data-action="toggle-event-lock" data-id="${b.id}" class="btn-secondary text-[11px] px-2.5 py-1 rounded-xl font-semibold">${b.locked ? '🔒 Cours' : '🔓 Perso'}</button><button type="button" data-action="del-event" data-id="${b.id}" class="text-xs text-taupe hover:text-brand px-1.5">✕</button></div></div>`).join('');
 
         return `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <section class="mosaic-card rounded-3xl p-5 lg:col-span-2 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="text-lg font-bold text-espresso">Habit Tracker (Semaine)</h2><p class="text-xs text-taupe">Coche tes habitudes jour après jour.</p></div>
-                <span class="px-3 py-1 rounded-full bg-cream border border-sand text-sm font-bold text-brand">${pct}%</span>
-              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Habit Tracker (Semaine)</h2><p class="text-xs text-taupe">Coche tes habitudes jour après jour.</p></div><span class="px-3 py-1 rounded-full bg-cream border border-sand text-sm font-bold text-brand">${pct}%</span></div>
               <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden"><div class="h-full bg-brand rounded-full transition-all" style="width:${pct}%"></div></div>
               <div class="overflow-x-auto"><table class="w-full min-w-[420px]"><thead><tr class="text-xs text-taupe"><th class="text-left pb-2 font-semibold">Habitude</th>${DAYS.map((d) => `<th class="pb-2 font-semibold text-center">${d}</th>`).join('')}<th class="pb-2"></th></tr></thead><tbody>${habitRows}</tbody></table></div>
-              <form id="addHabitForm" class="flex gap-2">
-                <input id="newHabitInput" type="text" placeholder="Nouvelle habitude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
-                <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button>
-              </form>
+              <form id="addHabitForm" class="flex gap-2"><input id="newHabitInput" type="text" placeholder="Nouvelle habitude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button></form>
             </section>
-
             <section class="mosaic-card rounded-3xl p-5 space-y-4">
-              <div class="flex items-start justify-between gap-2">
-                <div><h2 class="text-lg font-bold text-espresso">Religion</h2><p class="text-xs text-taupe">Reset auto chaque jour (${escapeHtml(state.religion.dayKey)}).</p></div>
-                <div class="flex gap-1.5">
-                  <button type="button" data-action="reset-religion-now" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">Reset</button>
-                  <button type="button" data-action="toggle-religion-history" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">${state.religion.showHistory ? 'Fermer' : `Hist. (${state.religion.history.length})`}</button>
-                </div>
-              </div>
+              <div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Religion</h2><p class="text-xs text-taupe">Reset auto chaque jour (${escapeHtml(state.religion.dayKey)}).</p></div><div class="flex gap-1.5"><button type="button" data-action="reset-religion-now" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">Reset</button><button type="button" data-action="toggle-religion-history" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">${state.religion.showHistory ? 'Fermer' : `Hist. (${state.religion.history.length})`}</button></div></div>
               <div class="grid grid-cols-1 gap-2">${prayerItems}</div>
-              <div class="pt-3 border-t border-sand space-y-2">
-                <div class="text-xs font-bold text-taupe uppercase">Autres objectifs religieux</div>
-                <label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="quranToggle" type="checkbox" ${state.religion.quran ? 'checked' : ''} class="w-4 h-4" /> Lecture du Coran</label>
-                <label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="relLearnToggle" type="checkbox" ${state.religion.learning ? 'checked' : ''} class="w-4 h-4" /> Apprentissage religieux</label>
-              </div>
+              <div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Autres objectifs religieux</div><label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="quranToggle" type="checkbox" ${state.religion.quran ? 'checked' : ''} class="w-4 h-4" /> Lecture du Coran</label><label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="relLearnToggle" type="checkbox" ${state.religion.learning ? 'checked' : ''} class="w-4 h-4" /> Apprentissage religieux</label></div>
               <div class="space-y-2">${customRelItems}</div>
-              <form id="addRelForm" class="flex gap-2">
-                <input id="newRelInput" type="text" placeholder="Ajouter (ex: Sourate)..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
-                <button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button>
-              </form>
+              <form id="addRelForm" class="flex gap-2"><input id="newRelInput" type="text" placeholder="Ajouter (ex: Sourate)..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button></form>
               ${relHistoryHtml}
             </section>
-
             ${renderWeeklyTodoSection()}
-
             <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="text-lg font-bold text-espresso">Blocs de temps du jour (Liste verticale)</h2><p class="text-xs text-taupe">Synchronisés avec ton calendrier de l’onglet Université.</p></div>
-                <button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button>
-              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Blocs de temps du jour (Liste verticale)</h2><p class="text-xs text-taupe">Synchronisés avec ton calendrier de l’onglet Université.</p></div><button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button></div>
               <div class="space-y-2">${blockRows}</div>
-              <form id="addBlockForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="blockTimeInput" type="text" placeholder="Ex: 19:00 – 20:00" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                <input id="blockTitleInput" type="text" placeholder="Activité ou créneau perso" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter en fin de liste</button>
-              </form>
+              <form id="addBlockForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="blockTimeInput" type="text" placeholder="Ex: 19:00 – 20:00" class="studio-input rounded-xl px-3 py-2 text-sm" required /><input id="blockTitleInput" type="text" placeholder="Activité ou créneau perso" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter en fin de liste</button></form>
             </section>
           </div>
         `;
@@ -721,97 +574,37 @@
         const subjects = state.gradeSubjects;
         const activeSubj = subjects.find((s) => s.id === state.selectedSubjectId) || subjects[0];
         if (activeSubj) state.selectedSubjectId = activeSubj.id;
-
-        let totalCredits = 0;
-        let weightedCreditsSum = 0;
+        let totalCredits = 0, weightedCreditsSum = 0;
         subjects.forEach((s) => {
-          const g = computeSubjectGrade(s);
-          const cr = Number(s.credits) || 0;
-          if (g !== null && cr > 0) {
-            weightedCreditsSum += g * cr;
-            totalCredits += cr;
-          }
+          const g = computeSubjectGrade(s), cr = Number(s.credits) || 0;
+          if (g !== null && cr > 0) { weightedCreditsSum += g * cr; totalCredits += cr; }
         });
         const globalAvg = totalCredits > 0 ? (weightedCreditsSum / totalCredits).toFixed(2) : '—';
-
         const subjGrade = activeSubj ? computeSubjectGrade(activeSubj) : null;
 
         return `
           <div class="space-y-5">
             ${renderCalendarGrid()}
-
             <section class="mosaic-card rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-lg font-bold text-espresso">Points, notes & crédits (ECTS)</h2>
-                  <p class="text-xs text-taupe">Moyenne pondérée par crédits : <strong class="text-brand">${globalAvg} / 20</strong> (${totalCredits} ECTS pris en compte)</p>
-                </div>
-                <form id="addSubjectForm" class="flex flex-wrap gap-2">
-                  <input id="newSubjectName" type="text" placeholder="Matière..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required />
-                  <input id="newSubjectCredits" type="number" min="1" max="30" value="5" class="studio-input w-20 rounded-xl px-2.5 py-1.5 text-sm" required />
-                  <button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Matière</button>
-                </form>
+                <div><h2 class="text-lg font-bold text-espresso">Points, notes & crédits (ECTS)</h2><p class="text-xs text-taupe">Moyenne pondérée par crédits : <strong class="text-brand">${globalAvg} / 20</strong> (${totalCredits} ECTS)</p></div>
+                <form id="addSubjectForm" class="flex flex-wrap gap-2"><input id="newSubjectName" type="text" placeholder="Matière..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required /><input id="newSubjectCredits" type="number" min="1" max="30" value="5" class="studio-input w-20 rounded-xl px-2.5 py-1.5 text-sm" required /><button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Matière</button></form>
               </div>
-
-              <div class="flex flex-wrap gap-2">
-                ${subjects.map((s) => {
-                  const g = computeSubjectGrade(s);
-                  return `<button type="button" data-action="select-subject" data-id="${s.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${activeSubj && s.id === activeSubj.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(s.name)} <span class="opacity-80 text-xs">(${s.credits} ECTS${g !== null ? ' · ' + g.toFixed(1) : ''})</span></button>`;
-                }).join('')}
-              </div>
-
+              <div class="flex flex-wrap gap-2">${subjects.map((s) => { const g = computeSubjectGrade(s); return `<button type="button" data-action="select-subject" data-id="${s.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${activeSubj && s.id === activeSubj.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(s.name)} <span class="opacity-80 text-xs">(${s.credits} ECTS${g !== null ? ' · ' + g.toFixed(1) : ''})</span></button>`; }).join('')}</div>
               ${!activeSubj ? '' : `
                 <div class="p-4 rounded-2xl bg-travertine border border-sand space-y-4">
                   <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <input type="text" value="${escapeHtml(activeSubj.name)}" data-action="edit-subject-name" data-id="${activeSubj.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-bold" />
-                      <label class="text-xs font-semibold text-taupe flex items-center gap-1.5">
-                        ECTS :
-                        <input type="number" min="0" max="60" value="${Number(activeSubj.credits || 0)}" data-action="edit-subject-credits" data-id="${activeSubj.id}" class="studio-input w-16 rounded-xl px-2 py-1 text-sm font-bold" />
-                      </label>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <span class="px-3 py-1 rounded-full bg-white border border-sand text-sm font-bold text-brand">Note : ${subjGrade !== null ? subjGrade.toFixed(2) + ' / 20' : '—'}</span>
-                      <button type="button" data-action="del-subject" data-id="${activeSubj.id}" class="text-xs text-taupe hover:text-brand">Supprimer</button>
-                    </div>
+                    <div class="flex flex-wrap items-center gap-2"><input type="text" value="${escapeHtml(activeSubj.name)}" data-action="edit-subject-name" data-id="${activeSubj.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-bold" /><label class="text-xs font-semibold text-taupe flex items-center gap-1.5">ECTS : <input type="number" min="0" max="60" value="${Number(activeSubj.credits || 0)}" data-action="edit-subject-credits" data-id="${activeSubj.id}" class="studio-input w-16 rounded-xl px-2 py-1 text-sm font-bold" /></label></div>
+                    <div class="flex items-center gap-3"><span class="px-3 py-1 rounded-full bg-white border border-sand text-sm font-bold text-brand">Note : ${subjGrade !== null ? subjGrade.toFixed(2) + ' / 20' : '—'}</span><button type="button" data-action="del-subject" data-id="${activeSubj.id}" class="text-xs text-taupe hover:text-brand">Supprimer</button></div>
                   </div>
-
-                  <div class="space-y-2">
-                    ${(activeSubj.assessments || []).length === 0 ? `<p class="text-xs text-taupe italic">Aucune évaluation ajoutée pour cette matière.</p>` : activeSubj.assessments.map((a) => `
-                      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-white border border-sand text-xs">
-                        <input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" placeholder="Test / TP" />
-                        <label class="flex items-center gap-1"><span class="text-taupe">Pts</span><input type="number" step="0.25" value="${a.score}" data-action="edit-assess" data-field="score" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                        <label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                        <label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                        <div class="flex items-center gap-1">
-                          <input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Note/20" />
-                          <button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-brand px-1">✕</button>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>
-
-                  <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    <input id="assessLabel" type="text" placeholder="Ex: Examen final" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
-                    <input id="assessScore" type="number" step="0.25" placeholder="Points" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                    <input id="assessMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                    <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Évaluation</button>
-                  </form>
+                  <div class="space-y-2">${(activeSubj.assessments || []).length === 0 ? `<p class="text-xs text-taupe italic">Aucune évaluation.</p>` : activeSubj.assessments.map((a) => `<div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-white border border-sand text-xs"><input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" /><label class="flex items-center gap-1"><span class="text-taupe">Pts</span><input type="number" step="0.25" value="${a.score}" data-action="edit-assess" data-field="score" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label><label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label><label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label><div class="flex items-center gap-1"><input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Note/20" /><button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-brand px-1">✕</button></div></div>`).join('')}</div>
+                  <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2"><input id="assessLabel" type="text" placeholder="Ex: Examen final" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required /><input id="assessScore" type="number" step="0.25" placeholder="Points" class="studio-input rounded-xl px-3 py-2 text-sm" required /><input id="assessMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Évaluation</button></form>
                 </div>
               `}
             </section>
-
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section class="mosaic-card rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-espresso">Échéances & Devoirs</h3>
-                <div class="space-y-2">${state.deadlines.map((d) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${d.done ? 'checked' : ''} data-action="toggle-deadline" data-id="${d.id}" class="w-4 h-4" /><span class="${d.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(d.text)}</span></label><div class="flex items-center gap-2"><span class="text-xs text-gold font-semibold">${escapeHtml(d.due)}</span><button type="button" data-action="del-deadline" data-id="${d.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div>
-                <form id="addDeadlineForm" class="flex flex-col sm:flex-row gap-2"><input id="deadlineText" type="text" placeholder="Nouveau devoir..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="deadlineDate" type="date" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form>
-              </section>
-              <section class="mosaic-card rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-espresso">Plan d’étude</h3>
-                <div class="space-y-2">${state.studyPlan.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${sp.done ? 'checked' : ''} data-action="toggle-study" data-id="${sp.id}" class="w-4 h-4" /><span class="${sp.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(sp.text)}</span></label><button type="button" data-action="del-study" data-id="${sp.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div>
-                <form id="addStudyForm" class="flex gap-2"><input id="studyText" type="text" placeholder="Objectif d’étude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form>
-              </section>
+              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Échéances & Devoirs</h3><div class="space-y-2">${state.deadlines.map((d) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${d.done ? 'checked' : ''} data-action="toggle-deadline" data-id="${d.id}" class="w-4 h-4" /><span class="${d.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(d.text)}</span></label><div class="flex items-center gap-2"><span class="text-xs text-gold font-semibold">${escapeHtml(d.due)}</span><button type="button" data-action="del-deadline" data-id="${d.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div><form id="addDeadlineForm" class="flex flex-col sm:flex-row gap-2"><input id="deadlineText" type="text" placeholder="Nouveau devoir..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="deadlineDate" type="date" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
+              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Plan d’étude</h3><div class="space-y-2">${state.studyPlan.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${sp.done ? 'checked' : ''} data-action="toggle-study" data-id="${sp.id}" class="w-4 h-4" /><span class="${sp.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(sp.text)}</span></label><button type="button" data-action="del-study" data-id="${sp.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div><form id="addStudyForm" class="flex gap-2"><input id="studyText" type="text" placeholder="Objectif d’étude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
             </div>
           </div>
         `;
@@ -823,123 +616,21 @@
         const p = state.pomodoro;
         const circ = 2 * Math.PI * 98;
         const offset = circ * (1 - (p.durationSec > 0 ? p.remainingSec / p.durationSec : 0));
-        return `
-          <section class="mosaic-card rounded-3xl p-6 max-w-2xl mx-auto space-y-6 text-center">
-            <div class="space-y-1">
-              <h2 class="text-lg font-bold text-espresso">Pomodoro personnalisable</h2>
-              <p class="text-sm font-semibold text-brand">${p.completedCycles} / ${p.targetCycles} cycles terminés</p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5 text-left">
-              <label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">
-                Concentration (min)
-                <input id="pomoFocusInput" type="number" min="1" max="180" value="${Number(p.focusMin || 25)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" />
-              </label>
-              <label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">
-                Pause (min)
-                <input id="pomoBreakInput" type="number" min="1" max="90" value="${Number(p.breakMin || 5)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" />
-              </label>
-              <label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">
-                Objectif cycles
-                <input id="pomoTargetInput" type="number" min="1" max="20" value="${Number(p.targetCycles || 4)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" />
-              </label>
-            </div>
-
-            <div class="relative w-60 h-60 mx-auto flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
-                <circle cx="110" cy="110" r="98" fill="none" stroke="#EFE8DC" stroke-width="10" />
-                <circle id="pomoRing" cx="110" cy="110" r="98" fill="none" stroke="#B88E28" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-xs font-bold uppercase text-gold">${p.phase === 'focus' ? 'Concentration' : 'Pause'}</span>
-                <span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(p.remainingSec)}</span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap justify-center gap-2">
-              <button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button>
-              <button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button>
-              <button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button>
-              <button id="pomoSwitchBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">${p.phase === 'focus' ? 'Passer en pause' : 'Passer en focus'}</button>
-            </div>
-          </section>
-        `;
+        return `<section class="mosaic-card rounded-3xl p-6 max-w-2xl mx-auto space-y-6 text-center"><div class="space-y-1"><h2 class="text-lg font-bold text-espresso">Pomodoro personnalisable</h2><p class="text-sm font-semibold text-brand">${p.completedCycles} / ${p.targetCycles} cycles terminés</p></div><div class="grid grid-cols-3 gap-2.5 text-left"><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Concentration (min)<input id="pomoFocusInput" type="number" min="1" max="180" value="${Number(p.focusMin || 25)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Pause (min)<input id="pomoBreakInput" type="number" min="1" max="90" value="${Number(p.breakMin || 5)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Objectif cycles<input id="pomoTargetInput" type="number" min="1" max="20" value="${Number(p.targetCycles || 4)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label></div><div class="relative w-60 h-60 mx-auto flex items-center justify-center"><svg class="w-full h-full -rotate-90" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="none" stroke="#EFE8DC" stroke-width="10" /><circle id="pomoRing" cx="110" cy="110" r="98" fill="none" stroke="#B88E28" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase text-gold">${p.phase === 'focus' ? 'Concentration' : 'Pause'}</span><span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(p.remainingSec)}</span></div></div><div class="flex flex-wrap justify-center gap-2"><button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button><button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button><button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button><button id="pomoSwitchBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">${p.phase === 'focus' ? 'Passer en pause' : 'Passer en focus'}</button></div></section>`;
       };
 
       const renderBudget = () => {
         const b = state.budget;
-        const monthlyBudget = Number(b.monthlyBudget || 0);
-        const savedAmount = Number(b.savedAmount || 0);
+        const monthlyBudget = Number(b.monthlyBudget || 0), savedAmount = Number(b.savedAmount || 0);
         const monthlyTotal = b.expenses.filter((e) => e.cadence === 'monthly').reduce((s, e) => s + Number(e.amount || 0), 0);
         const onceTotal = b.expenses.filter((e) => e.cadence !== 'monthly').reduce((s, e) => s + Number(e.amount || 0), 0);
         const totalSpent = monthlyTotal + onceTotal;
         const remaining = monthlyBudget - totalSpent - savedAmount;
-
         const renderExpenseList = (cadence, title) => {
           const items = b.expenses.filter((e) => (cadence === 'monthly' ? e.cadence === 'monthly' : e.cadence !== 'monthly'));
-          return `
-            <div class="p-4 rounded-2xl bg-travertine border border-sand space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold text-espresso">${title}</h4>
-                <span class="text-xs font-bold text-brand">${items.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2)} €</span>
-              </div>
-              <div class="space-y-1.5">
-                ${items.length === 0 ? `<p class="text-xs text-taupe italic">Aucune dépense.</p>` : items.map((item) => `
-                  <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-sand text-sm">
-                    <span class="truncate">${escapeHtml(item.label)}</span>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <strong class="text-espresso">${Number(item.amount).toFixed(2)} €</strong>
-                      <button type="button" data-action="del-expense" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
+          return `<div class="p-4 rounded-2xl bg-travertine border border-sand space-y-2.5"><div class="flex items-center justify-between"><h4 class="text-sm font-bold text-espresso">${title}</h4><span class="text-xs font-bold text-brand">${items.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2)} €</span></div><div class="space-y-1.5">${items.length === 0 ? `<p class="text-xs text-taupe italic">Aucune dépense.</p>` : items.map((item) => `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-sand text-sm"><span class="truncate">${escapeHtml(item.label)}</span><div class="flex items-center gap-2 shrink-0"><strong class="text-espresso">${Number(item.amount).toFixed(2)} €</strong><button type="button" data-action="del-expense" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div></div>`;
         };
-
-        return `
-          <div class="space-y-5">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="mosaic-card rounded-3xl p-4">
-                <div class="text-xs text-taupe font-semibold">Budget mensuel</div>
-                <input id="monthlyBudgetInput" type="number" step="0.01" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" />
-              </div>
-              <div class="mosaic-card rounded-3xl p-4">
-                <div class="text-xs text-taupe font-semibold">Dépenses totales</div>
-                <div class="text-2xl font-bold mt-2">-${totalSpent.toFixed(2)} €</div>
-                <div class="text-[11px] text-taupe">Mensuelles ${monthlyTotal.toFixed(0)} € · Ponctuelles ${onceTotal.toFixed(0)} €</div>
-              </div>
-              <div class="mosaic-card rounded-3xl p-4">
-                <div class="text-xs text-taupe font-semibold">Économisé (saisi)</div>
-                <input id="savedAmountInput" type="number" step="0.01" value="${savedAmount}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" />
-              </div>
-              <div class="mosaic-card rounded-3xl p-4">
-                <div class="text-xs text-taupe font-semibold">Reste disponible</div>
-                <div class="text-2xl font-bold mt-2 ${remaining < 0 ? 'text-red-700' : 'text-gold'}">${remaining.toFixed(2)} €</div>
-              </div>
-            </div>
-
-            <section class="mosaic-card rounded-3xl p-5 space-y-4">
-              <h3 class="text-base font-bold text-espresso">Ajouter une dépense</h3>
-              <form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <input id="expLabel" type="text" placeholder="Ex: Courses, Spotify..." class="studio-input sm:col-span-2 rounded-xl px-3 py-2 text-sm" required />
-                <input id="expAmount" type="number" step="0.01" placeholder="Montant (€)" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                <div class="flex gap-2">
-                  <select id="expCadence" class="studio-input flex-1 rounded-xl px-2.5 py-2 text-sm">
-                    <option value="monthly">Mensuelle</option>
-                    <option value="once">Ponctuelle</option>
-                  </select>
-                  <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button>
-                </div>
-              </form>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                ${renderExpenseList('monthly', 'Dépenses mensuelles (récurrentes)')}
-                ${renderExpenseList('once', 'Dépenses ponctuelles (une fois)')}
-              </div>
-            </section>
-          </div>
-        `;
+        return `<div class="space-y-5"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Budget mensuel</div><input id="monthlyBudgetInput" type="number" step="0.01" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Dépenses totales</div><div class="text-2xl font-bold mt-2">-${totalSpent.toFixed(2)} €</div><div class="text-[11px] text-taupe">Mensuelles ${monthlyTotal.toFixed(0)} € · Ponctuelles ${onceTotal.toFixed(0)} €</div></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Économisé (saisi)</div><input id="savedAmountInput" type="number" step="0.01" value="${savedAmount}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Reste disponible</div><div class="text-2xl font-bold mt-2 ${remaining < 0 ? 'text-red-700' : 'text-gold'}">${remaining.toFixed(2)} €</div></div></div><section class="mosaic-card rounded-3xl p-5 space-y-4"><h3 class="text-base font-bold text-espresso">Ajouter une dépense</h3><form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2"><input id="expLabel" type="text" placeholder="Ex: Courses, Spotify..." class="studio-input sm:col-span-2 rounded-xl px-3 py-2 text-sm" required /><input id="expAmount" type="number" step="0.01" placeholder="Montant (€)" class="studio-input rounded-xl px-3 py-2 text-sm" required /><div class="flex gap-2"><select id="expCadence" class="studio-input flex-1 rounded-xl px-2.5 py-2 text-sm"><option value="monthly">Mensuelle</option><option value="once">Ponctuelle</option></select><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></div></form><div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderExpenseList('monthly', 'Dépenses mensuelles (récurrentes)')}${renderExpenseList('once', 'Dépenses ponctuelles (une fois)')}</div></section></div>`;
       };
 
       const renderPersonal = () => {
@@ -952,52 +643,20 @@
           <div class="space-y-5">
             <section class="mosaic-card rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-lg font-bold text-espresso">Marvel Universe & X-Men</h2>
-                  <p class="text-xs text-taupe">Coche ce que tu as vu ou réinitialise l’ordre pour refaire le marathon.</p>
-                </div>
+                <div><h2 class="text-lg font-bold text-espresso">Marvel Universe & X-Men</h2><p class="text-xs text-taupe">Coche ce que tu as vu ou réinitialise l’ordre pour refaire le marathon.</p></div>
                 <button type="button" data-action="reset-universe" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Réinitialiser l’ordre</button>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${groups.map((g) => `<button type="button" data-action="universe-tab" data-group="${g}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${g === activeGroup ? 'btn-primary' : 'btn-secondary'}">${g}</button>`).join('')}
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                ${groupItems.map((m, idx) => `<button type="button" data-action="toggle-universe" data-id="${m.id}" class="prayer-pill ${m.watched ? 'prayed' : ''} text-left px-3.5 py-3 rounded-2xl flex justify-between items-center"><span class="text-sm font-semibold">${idx + 1}. ${escapeHtml(m.title)}</span><span class="text-xs font-bold">${m.watched ? 'Vu ✓' : 'À voir'}</span></button>`).join('')}
-              </div>
+              <div class="flex flex-wrap gap-1.5">${groups.map((g) => `<button type="button" data-action="universe-tab" data-group="${g}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${g === activeGroup ? 'btn-primary' : 'btn-secondary'}">${g}</button>`).join('')}</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${groupItems.map((m, idx) => `<button type="button" data-action="toggle-universe" data-id="${m.id}" class="prayer-pill ${m.watched ? 'prayed' : ''} text-left px-3.5 py-3 rounded-2xl flex justify-between items-center"><span class="text-sm font-semibold">${idx + 1}. ${escapeHtml(m.title)}</span><span class="text-xs font-bold">${m.watched ? 'Vu ✓' : 'À voir'}</span></button>`).join('')}</div>
             </section>
-
             <section class="mosaic-card rounded-3xl p-5 space-y-3">
               <h3 class="text-base font-bold text-espresso">Films en général</h3>
-              <form id="addMovieForm" class="flex flex-wrap gap-2">
-                <input id="movieTitle" type="text" placeholder="Titre du film..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
-                <input id="movieYear" type="text" placeholder="Année" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" />
-                <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button>
-              </form>
-              <div class="space-y-2">
-                ${p.movies.map((m) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${m.watched ? 'checked' : ''} data-action="toggle-movie" data-id="${m.id}" class="w-4 h-4" /><span class="${m.watched ? 'line-through text-taupe' : 'font-medium'}">${escapeHtml(m.title)} ${m.year ? '(' + escapeHtml(m.year) + ')' : ''}</span></label><button type="button" data-action="del-movie" data-id="${m.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}
-              </div>
+              <form id="addMovieForm" class="flex flex-wrap gap-2"><input id="movieTitle" type="text" placeholder="Titre du film..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="movieYear" type="text" placeholder="Année" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button></form>
+              <div class="space-y-2">${p.movies.map((m) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${m.watched ? 'checked' : ''} data-action="toggle-movie" data-id="${m.id}" class="w-4 h-4" /><span class="${m.watched ? 'line-through text-taupe' : 'font-medium'}">${escapeHtml(m.title)} ${m.year ? '(' + escapeHtml(m.year) + ')' : ''}</span></label><button type="button" data-action="del-movie" data-id="${m.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div>
             </section>
-
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section class="mosaic-card rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-espresso">Livres</h3>
-                <form id="addBookForm" class="flex flex-wrap gap-2">
-                  <input id="bookTitle" type="text" placeholder="Titre..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
-                  <input id="bookAuthor" type="text" placeholder="Auteur..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" />
-                  <button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button>
-                </form>
-                <div class="space-y-2">${p.books.map((b) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(b.title)}</strong> <span class="text-taupe text-xs">${escapeHtml(b.author)}</span></div><button type="button" data-action="del-book" data-id="${b.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div>
-              </section>
-
-              <section class="mosaic-card rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-bold text-espresso">Projets manuels (crochet, etc.)</h3>
-                <form id="addCraftForm" class="flex flex-wrap gap-2">
-                  <input id="craftTitle" type="text" placeholder="Projet..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
-                  <input id="craftProgress" type="text" placeholder="Ex: 40%" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" />
-                  <button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button>
-                </form>
-                <div class="space-y-2">${p.crafts.map((c) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(c.title)}</strong> <span class="text-gold text-xs font-semibold">${escapeHtml(c.progress)}</span></div><button type="button" data-action="del-craft" data-id="${c.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div>
-              </section>
+              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Livres</h3><form id="addBookForm" class="flex flex-wrap gap-2"><input id="bookTitle" type="text" placeholder="Titre..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="bookAuthor" type="text" placeholder="Auteur..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button></form><div class="space-y-2">${p.books.map((b) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(b.title)}</strong> <span class="text-taupe text-xs">${escapeHtml(b.author)}</span></div><button type="button" data-action="del-book" data-id="${b.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div></section>
+              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Projets manuels (crochet, etc.)</h3><form id="addCraftForm" class="flex flex-wrap gap-2"><input id="craftTitle" type="text" placeholder="Projet..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="craftProgress" type="text" placeholder="Ex: 40%" class="studio-input w-24 rounded-xl px-3 py-2 text-sm" /><button type="submit" class="btn-primary px-3 py-2 rounded-xl text-sm font-semibold">+</button></form><div class="space-y-2">${p.crafts.map((c) => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><div><strong>${escapeHtml(c.title)}</strong> <span class="text-gold text-xs font-semibold">${escapeHtml(c.progress)}</span></div><button type="button" data-action="del-craft" data-id="${c.id}" class="text-xs text-taupe">✕</button></div>`).join('')}</div></section>
             </div>
           </div>
         `;
@@ -1016,16 +675,12 @@
       const bindDynamicEvents = () => {
         const addHabitForm = document.getElementById('addHabitForm');
         if (addHabitForm) addHabitForm.addEventListener('submit', (e) => { e.preventDefault(); const v = document.getElementById('newHabitInput').value.trim(); if (!v) return; state.habits.push({ id: uid(), name: v, days: [false, false, false, false, false, false, false] }); save(); render(); });
-
         const quranToggle = document.getElementById('quranToggle');
         if (quranToggle) quranToggle.addEventListener('change', (e) => { state.religion.quran = e.target.checked; save(); });
-
         const relLearnToggle = document.getElementById('relLearnToggle');
         if (relLearnToggle) relLearnToggle.addEventListener('change', (e) => { state.religion.learning = e.target.checked; save(); });
-
         const addRelForm = document.getElementById('addRelForm');
         if (addRelForm) addRelForm.addEventListener('submit', (e) => { e.preventDefault(); const v = document.getElementById('newRelInput').value.trim(); if (!v) return; state.religion.custom.push({ id: uid(), name: v, done: false }); save(); render(); });
-
         const addBlockForm = document.getElementById('addBlockForm');
         if (addBlockForm) addBlockForm.addEventListener('submit', (e) => { e.preventDefault(); const t = document.getElementById('blockTimeInput').value.trim(); const title = document.getElementById('blockTitleInput').value.trim(); if (!t || !title) return; state.calendar.events.push({ id: uid(), dateKey: getLocalDayKey(), time: t, title, locked: false, source: 'manual' }); save(); render(); });
 
@@ -1040,12 +695,8 @@
             state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
             state.calendar.icsStatus = `${parsed.length} événement(s) importé(s).`;
             save(); render(); toast('Calendrier .ics importé !');
-          }).catch(() => {
-            state.calendar.icsStatus = 'Lien bloqué par CORS : importe le fichier .ics ou colle son texte.';
-            save(); render();
-          });
+          }).catch(() => { state.calendar.icsStatus = 'Lien bloqué par CORS : importe le fichier .ics ou colle son texte.'; save(); render(); });
         });
-
         const icsFileInput = document.getElementById('icsFileInput');
         if (icsFileInput) icsFileInput.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
@@ -1059,7 +710,6 @@
           };
           reader.readAsText(file);
         });
-
         const icsPasteForm = document.getElementById('icsPasteForm');
         if (icsPasteForm) icsPasteForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -1071,33 +721,11 @@
         });
 
         const addSubjectForm = document.getElementById('addSubjectForm');
-        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('newSubjectName').value.trim();
-          const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0);
-          if (!name) return;
-          const id = uid();
-          state.gradeSubjects.push({ id, name, credits, assessments: [] });
-          state.selectedSubjectId = id;
-          save(); render();
-        });
-
+        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('newSubjectName').value.trim(); const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0); if (!name) return; const id = uid(); state.gradeSubjects.push({ id, name, credits, assessments: [] }); state.selectedSubjectId = id; save(); render(); });
         const addAssessmentForm = document.getElementById('addAssessmentForm');
-        if (addAssessmentForm) addAssessmentForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
-          if (!subj) return;
-          const label = document.getElementById('assessLabel').value.trim();
-          const score = Number(document.getElementById('assessScore').value);
-          const max = Math.max(1, Number(document.getElementById('assessMax').value) || 20);
-          if (!label || isNaN(score)) return;
-          subj.assessments.push({ id: uid(), label, score, max, weight: 100, overrideGrade: '' });
-          save(); render();
-        });
-
+        if (addAssessmentForm) addAssessmentForm.addEventListener('submit', (e) => { e.preventDefault(); const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (!subj) return; const label = document.getElementById('assessLabel').value.trim(); const score = Number(document.getElementById('assessScore').value); const max = Math.max(1, Number(document.getElementById('assessMax').value) || 20); if (!label || isNaN(score)) return; subj.assessments.push({ id: uid(), label, score, max, weight: 100, overrideGrade: '' }); save(); render(); });
         const addDeadlineForm = document.getElementById('addDeadlineForm');
         if (addDeadlineForm) addDeadlineForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('deadlineText').value.trim(); const due = document.getElementById('deadlineDate').value; if (!text || !due) return; state.deadlines.push({ id: uid(), text, due, done: false }); save(); render(); });
-
         const addStudyForm = document.getElementById('addStudyForm');
         if (addStudyForm) addStudyForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('studyText').value.trim(); if (!text) return; state.studyPlan.push({ id: uid(), text, done: false }); save(); render(); });
 
@@ -1106,19 +734,12 @@
           const focusMin = Math.max(1, Number(document.getElementById('pomoFocusInput').value) || 25);
           const breakMin = Math.max(1, Number(document.getElementById('pomoBreakInput').value) || 5);
           const targetCycles = Math.max(1, Number(document.getElementById('pomoTargetInput').value) || 4);
-          state.pomodoro.focusMin = focusMin;
-          state.pomodoro.breakMin = breakMin;
-          state.pomodoro.targetCycles = targetCycles;
+          state.pomodoro.focusMin = focusMin; state.pomodoro.breakMin = breakMin; state.pomodoro.targetCycles = targetCycles;
           const mins = state.pomodoro.phase === 'focus' ? focusMin : breakMin;
-          state.pomodoro.durationSec = mins * 60;
-          state.pomodoro.remainingSec = mins * 60;
+          state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60;
           save(); render();
         };
-        ['pomoFocusInput', 'pomoBreakInput', 'pomoTargetInput'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.addEventListener('change', applyPomoDurations);
-        });
-
+        ['pomoFocusInput', 'pomoBreakInput', 'pomoTargetInput'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('change', applyPomoDurations); });
         const startBtn = document.getElementById('pomoStartBtn');
         if (startBtn) startBtn.addEventListener('click', () => {
           if (pomoInterval) return;
@@ -1129,66 +750,30 @@
               if (disp) disp.textContent = formatMMSS(state.pomodoro.remainingSec);
             } else {
               clearInterval(pomoInterval); pomoInterval = null; playChime();
-              if (state.pomodoro.phase === 'focus') {
-                state.pomodoro.completedCycles += 1;
-                state.pomodoro.phase = 'break';
-                state.pomodoro.durationSec = state.pomodoro.breakMin * 60;
-                state.pomodoro.remainingSec = state.pomodoro.breakMin * 60;
-              } else {
-                state.pomodoro.phase = 'focus';
-                state.pomodoro.durationSec = state.pomodoro.focusMin * 60;
-                state.pomodoro.remainingSec = state.pomodoro.focusMin * 60;
-              }
+              if (state.pomodoro.phase === 'focus') { state.pomodoro.completedCycles += 1; state.pomodoro.phase = 'break'; state.pomodoro.durationSec = state.pomodoro.breakMin * 60; state.pomodoro.remainingSec = state.pomodoro.breakMin * 60; }
+              else { state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; }
               save(); render();
             }
           }, 1000);
         });
-
         const pauseBtn = document.getElementById('pomoPauseBtn');
         if (pauseBtn) pauseBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; save(); });
-
         const resetBtn = document.getElementById('pomoResetBtn');
-        if (resetBtn) resetBtn.addEventListener('click', () => {
-          clearInterval(pomoInterval); pomoInterval = null;
-          state.pomodoro.phase = 'focus';
-          state.pomodoro.durationSec = state.pomodoro.focusMin * 60;
-          state.pomodoro.remainingSec = state.pomodoro.focusMin * 60;
-          save(); render();
-        });
-
+        if (resetBtn) resetBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; save(); render(); });
         const switchBtn = document.getElementById('pomoSwitchBtn');
-        if (switchBtn) switchBtn.addEventListener('click', () => {
-          clearInterval(pomoInterval); pomoInterval = null;
-          state.pomodoro.phase = state.pomodoro.phase === 'focus' ? 'break' : 'focus';
-          const mins = state.pomodoro.phase === 'focus' ? state.pomodoro.focusMin : state.pomodoro.breakMin;
-          state.pomodoro.durationSec = mins * 60;
-          state.pomodoro.remainingSec = mins * 60;
-          save(); render();
-        });
+        if (switchBtn) switchBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = state.pomodoro.phase === 'focus' ? 'break' : 'focus'; const mins = state.pomodoro.phase === 'focus' ? state.pomodoro.focusMin : state.pomodoro.breakMin; state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60; save(); render(); });
 
         const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
         if (monthlyBudgetInput) monthlyBudgetInput.addEventListener('change', (e) => { state.budget.monthlyBudget = Math.max(0, Number(e.target.value) || 0); save(); render(); });
-
         const savedAmountInput = document.getElementById('savedAmountInput');
         if (savedAmountInput) savedAmountInput.addEventListener('change', (e) => { state.budget.savedAmount = Math.max(0, Number(e.target.value) || 0); save(); render(); });
-
         const addExpenseForm = document.getElementById('addExpenseForm');
-        if (addExpenseForm) addExpenseForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const label = document.getElementById('expLabel').value.trim();
-          const amount = Number(document.getElementById('expAmount').value);
-          const cadence = document.getElementById('expCadence').value;
-          if (!label || isNaN(amount) || amount <= 0) return;
-          state.budget.expenses.unshift({ id: uid(), label, amount, cadence });
-          save(); render();
-        });
+        if (addExpenseForm) addExpenseForm.addEventListener('submit', (e) => { e.preventDefault(); const label = document.getElementById('expLabel').value.trim(); const amount = Number(document.getElementById('expAmount').value); const cadence = document.getElementById('expCadence').value; if (!label || isNaN(amount) || amount <= 0) return; state.budget.expenses.unshift({ id: uid(), label, amount, cadence }); save(); render(); });
 
         const addMovieForm = document.getElementById('addMovieForm');
         if (addMovieForm) addMovieForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('movieTitle').value.trim(); const year = document.getElementById('movieYear').value.trim(); if (!title) return; state.personal.movies.unshift({ id: uid(), title, year, watched: false }); save(); render(); });
-
         const addBookForm = document.getElementById('addBookForm');
         if (addBookForm) addBookForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('bookTitle').value.trim(); const author = document.getElementById('bookAuthor').value.trim(); if (!title) return; state.personal.books.unshift({ id: uid(), title, author, status: 'En cours' }); save(); render(); });
-
         const addCraftForm = document.getElementById('addCraftForm');
         if (addCraftForm) addCraftForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('craftTitle').value.trim(); const progress = document.getElementById('craftProgress').value.trim() || '0%'; if (!title) return; state.personal.crafts.unshift({ id: uid(), title, progress }); save(); render(); });
       };
@@ -1196,14 +781,7 @@
       const bindGlobalEvents = () => {
         document.getElementById('mainNav').addEventListener('click', (e) => { const btn = e.target.closest('.nav-tab'); if (!btn) return; state.activeTab = btn.dataset.tab; save(); render(); });
         document.getElementById('newQuoteBtn').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length; save(); renderHeaderQuote(); });
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = `aura-studio-${getLocalDayKey()}.json`; a.click();
-          URL.revokeObjectURL(url);
-          toast('Export JSON téléchargé.');
-        });
+        document.getElementById('exportJsonBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `aura-studio-${getLocalDayKey()}.json`; a.click(); URL.revokeObjectURL(url); toast('Export JSON téléchargé.'); });
         document.getElementById('resetDemoBtn').addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state = createDefaultState(); save(); renderHeaderQuote(); render(); toast('Démo réinitialisée !'); });
 
         const main = document.getElementById('appMain');
@@ -1276,11 +854,7 @@
           else if (act === 'edit-assess') {
             const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
             const a = subj && subj.assessments.find((x) => x.id === id);
-            if (a) {
-              const f = el.dataset.field;
-              a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value);
-              save(); render();
-            }
+            if (a) { const f = el.dataset.field; a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value); save(); render(); }
           }
         });
 
