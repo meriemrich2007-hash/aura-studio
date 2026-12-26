@@ -148,7 +148,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v5_gold';
+      const STORAGE_KEY = 'aura_studio_v6_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -178,13 +178,20 @@
         return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
       };
 
+      const getMondayOfWeek = (date = new Date()) => {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const diff = (d.getDay() + 6) % 7;
+        d.setDate(d.getDate() - diff);
+        return d;
+      };
+
       const createEmptyWeekDays = () => ({
         Lundi: [], Mardi: [], Mercredi: [], Jeudi: [], Vendredi: [], Samedi: [], Dimanche: []
       });
 
       const safeGet = () => {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
+          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('aura_studio_v5_gold');
           return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
       };
@@ -224,6 +231,61 @@
         } catch (e) {}
       };
 
+      const parseIcsEvents = (icsText) => {
+        const unfolded = String(icsText || '').replace(/\r?\n[ \t]/g, '');
+        const blocks = unfolded.split(/BEGIN:VEVENT/i).slice(1);
+        const events = [];
+
+        const decodeText = (v) => String(v || '')
+          .replace(/\\n/gi, ' ')
+          .replace(/\\,/g, ',')
+          .replace(/\\;/g, ';')
+          .trim();
+
+        const parseIcsDate = (raw) => {
+          const clean = String(raw || '').trim();
+          const m = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+          if (!m) return null;
+          const year = Number(m[1]), month = Number(m[2]) - 1, day = Number(m[3]);
+          const hour = Number(m[4] || 0), min = Number(m[5] || 0), sec = Number(m[6] || 0);
+          const dt = m[7] === 'Z'
+            ? new Date(Date.UTC(year, month, day, hour, min, sec))
+            : new Date(year, month, day, hour, min, sec);
+          if (isNaN(dt.getTime())) return null;
+          return {
+            dateKey: getLocalDayKey(dt),
+            timeStr: m[4] ? `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}` : '08:00'
+          };
+        };
+
+        blocks.forEach((blk) => {
+          const getField = (name) => {
+            const re = new RegExp(`^${name}(?:;[^:\\r\\n]+)?:([^\\r\\n]+)`, 'mi');
+            const match = blk.match(re);
+            return match ? match[1].trim() : '';
+          };
+          const summary = decodeText(getField('SUMMARY'));
+          const location = decodeText(getField('LOCATION'));
+          const startRaw = getField('DTSTART');
+          const endRaw = getField('DTEND');
+          const start = parseIcsDate(startRaw);
+          if (!summary || !start) return;
+          const end = parseIcsDate(endRaw);
+          const timeRange = end && end.dateKey === start.dateKey ? `${start.timeStr} – ${end.timeStr}` : start.timeStr;
+          events.push({
+            id: uid(),
+            dateKey: start.dateKey,
+            time: timeRange,
+            title: location ? `${summary} (${location})` : summary,
+            locked: true,
+            source: 'ics'
+          });
+        });
+
+        events.sort((a, b) => (a.dateKey + a.time).localeCompare(b.dateKey + b.time));
+        return events;
+      };
+
       const createDefaultState = () => ({
         activeTab: 'today',
         quoteIndex: Math.floor(Date.now() / 86400000) % MARVEL_QUOTES.length,
@@ -252,16 +314,20 @@
           ],
           quran: false,
           learning: false,
-          custom: [
-            { id: 'rc1', name: 'Dhikr du matin', done: true }
+          custom: [{ id: 'rc1', name: 'Dhikr du matin', done: true }]
+        },
+        calendar: {
+          view: 'week',
+          anchorDate: getLocalDayKey(),
+          icsLink: '',
+          icsStatus: '',
+          events: [
+            { id: 'ev1', dateKey: getLocalDayKey(), time: '08:30 – 10:30', title: 'Chimie générale (CM)', locked: true, source: 'manual' },
+            { id: 'ev2', dateKey: getLocalDayKey(), time: '10:45 – 12:15', title: 'Créneau libre — Réviser Ch. 1', locked: false, source: 'manual' },
+            { id: 'ev3', dateKey: getLocalDayKey(), time: '14:00 – 16:00', title: 'TP Biologie moléculaire', locked: true, source: 'manual' },
+            { id: 'ev4', dateKey: getLocalDayKey(), time: '17:00 – 18:30', title: 'Exercices Mathématiques 1', locked: false, source: 'manual' }
           ]
         },
-        timeBlocks: [
-          { id: 'tb1', time: '08:30 – 10:30', title: 'Chimie générale (CM)', locked: true },
-          { id: 'tb2', time: '10:45 – 12:15', title: 'Créneau libre — Réviser Ch. 1', locked: false },
-          { id: 'tb3', time: '14:00 – 16:00', title: 'TP Biologie moléculaire', locked: true },
-          { id: 'tb4', time: '17:00 – 18:30', title: 'Exercices Mathématiques 1', locked: false }
-        ],
         courses: [
           { id: 'chim-gen', name: 'Chimie générale', chapters: [{ id: 'ch1', title: 'Chapitre 1 : Atomistique', prof: 'Structure de l’atome, orbitales s, p, d.', notes: 'Revoir les nombres quantiques n, l, m, s.', exercises: 'Série 1 : ex 1 à 5.', tp: 'TP1 : Mesures de densité et incertitudes.' }] },
           { id: 'chim-org', name: 'Chimie organique', chapters: [{ id: 'ch1', title: 'Chapitre 1 : Nomenclature', prof: 'Alcanes, alcènes, groupes fonctionnels.', notes: 'Priorité des fonctions principales.', exercises: 'Nommer 10 molécules ramifiées.', tp: 'Préparation sécurité laboratoire.' }] },
@@ -273,7 +339,6 @@
         selectedCourseId: 'chim-gen',
         selectedChapterId: 'ch1',
         courseSubtab: 'notes',
-        icsLink: '',
         deadlines: [
           { id: 'd1', courseId: 'chim-gen', text: 'Rapport TP1 Chimie générale', due: '2026-12-30', done: false },
           { id: 'd2', courseId: 'math-1', text: 'Devoir Fonctions & Limites', due: '2027-01-04', done: false }
@@ -313,9 +378,15 @@
             { id: 'mv3', title: 'Iron Man 2 (2010)', phase: 'Phase 1', watched: true },
             { id: 'mv4', title: 'Thor (2011)', phase: 'Phase 1', watched: false },
             { id: 'mv5', title: 'Captain America: The First Avenger (2011)', phase: 'Phase 1', watched: true },
-            { id: 'mv6', title: 'The Avengers (2012)', phase: 'Phase 1', watched: true }
+            { id: 'mv6', title: 'The Avengers (2012)', phase: 'Phase 1', watched: true },
+            { id: 'mv7', title: 'Iron Man 3 (2013)', phase: 'Phase 2', watched: false },
+            { id: 'mv8', title: 'Thor: The Dark World (2013)', phase: 'Phase 2', watched: false },
+            { id: 'mv9', title: 'Captain America: The Winter Soldier (2014)', phase: 'Phase 2', watched: true },
+            { id: 'mv10', title: 'Guardians of the Galaxy (2014)', phase: 'Phase 2', watched: false },
+            { id: 'mv11', title: 'Avengers: Age of Ultron (2015)', phase: 'Phase 2', watched: false },
+            { id: 'mv12', title: 'Ant-Man (2015)', phase: 'Phase 2', watched: false }
           ],
-          marvelQuotes: ['“I love you 3000.” — Morgan & Tony Stark'],
+          marvelQuotes: ['“I love you 3000.” — Morgan & Tony Stark', '“Higher, further, faster, baby.” — Carol Danvers'],
           marvelNotes: 'Timeline rewatch idea: start with Captain America: The First Avenger, then Iron Man.',
           books: [{ id: 'bk1', title: 'Atomic Habits', author: 'James Clear', status: 'En cours' }],
           crochet: [{ id: 'cr1', title: 'Écharpe beige chunky', progress: '40%' }]
@@ -326,22 +397,12 @@
         const rel = s.religion;
         const donePrayers = rel.prayers.filter((p) => p.done).map((p) => p.name);
         const doneCustom = rel.custom.filter((c) => c.done).map((c) => c.name);
-        const hasActivity = donePrayers.length > 0 || rel.quran || rel.learning || doneCustom.length > 0;
-
-        if (hasActivity) {
+        if (donePrayers.length || rel.quran || rel.learning || doneCustom.length) {
           rel.history = [
-            {
-              id: uid(),
-              dayKey: rel.dayKey,
-              prayers: donePrayers,
-              quran: !!rel.quran,
-              learning: !!rel.learning,
-              custom: doneCustom
-            },
+            { id: uid(), dayKey: rel.dayKey, prayers: donePrayers, quran: !!rel.quran, learning: !!rel.learning, custom: doneCustom },
             ...(rel.history || [])
           ].slice(0, 14);
         }
-
         rel.prayers.forEach((p) => { p.done = false; });
         rel.quran = false;
         rel.learning = false;
@@ -350,21 +411,14 @@
         if (notify) toast('Religion réinitialisée pour aujourd’hui !');
       };
 
-      const ensureDailyAndWeekly = (s) => {
+      const ensureStateShape = (s) => {
         const todayKey = getLocalDayKey();
-        if (!s.religion) {
-          s.religion = { dayKey: todayKey, showHistory: false, history: [], prayers: [], quran: false, learning: false, custom: [] };
-        }
+        if (!s.religion) s.religion = { dayKey: todayKey, showHistory: false, history: [], prayers: [], quran: false, learning: false, custom: [] };
         if (!Array.isArray(s.religion.history)) s.religion.history = [];
-        if (s.religion.dayKey && s.religion.dayKey !== todayKey) {
-          archiveAndResetReligion(s, false);
-        } else if (!s.religion.dayKey) {
-          s.religion.dayKey = todayKey;
-        }
+        if (s.religion.dayKey && s.religion.dayKey !== todayKey) archiveAndResetReligion(s, false);
+        else if (!s.religion.dayKey) s.religion.dayKey = todayKey;
 
-        if (!s.weeklyTodo) {
-          s.weeklyTodo = { weekKey: getIsoWeekKey(), showHistory: false, days: createEmptyWeekDays(), history: [] };
-        }
+        if (!s.weeklyTodo) s.weeklyTodo = { weekKey: getIsoWeekKey(), showHistory: false, days: createEmptyWeekDays(), history: [] };
         const currentWeek = getIsoWeekKey();
         if (s.weeklyTodo.weekKey !== currentWeek) {
           const hasTasks = WEEK_DAYS.some((d) => (s.weeklyTodo.days[d] || []).length > 0);
@@ -378,11 +432,16 @@
           s.weeklyTodo.days = createEmptyWeekDays();
         }
         WEEK_DAYS.forEach((d) => { if (!Array.isArray(s.weeklyTodo.days[d])) s.weeklyTodo.days[d] = []; });
+
+        if (!s.calendar) {
+          s.calendar = { view: 'week', anchorDate: todayKey, icsLink: s.icsLink || '', icsStatus: '', events: [] };
+        }
+        if (!Array.isArray(s.calendar.events)) s.calendar.events = [];
+        if (!s.calendar.anchorDate) s.calendar.anchorDate = todayKey;
       };
 
       let state = safeGet() || createDefaultState();
-      ensureDailyAndWeekly(state);
-      save();
+      ensureStateShape(state);
       if (!state.revisions.orderIds || state.revisions.orderIds.length === 0) {
         state.revisions.orderIds = shuffleArray(state.cards.map((c) => c.id));
       }
@@ -395,7 +454,7 @@
         if (!el) return;
         el.textContent = msg; el.classList.remove('hidden');
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
       };
 
       const updateClock = () => {
@@ -427,6 +486,41 @@
             ? 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition btn-primary shadow-sm'
             : 'nav-tab shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-espresso hover:bg-brand-soft';
         });
+      };
+
+      const getCourseName = (id) => {
+        const c = state.courses.find((x) => x.id === id);
+        return c ? c.name : 'Cours';
+      };
+
+      const getEventsForDate = (dateKey) => {
+        return (state.calendar.events || [])
+          .filter((ev) => ev.dateKey === dateKey)
+          .slice()
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      };
+
+      const insertScheduleBlock = (dateKey, index, locked = false) => {
+        const ev = {
+          id: uid(),
+          dateKey,
+          time: '12:30 – 13:30',
+          title: locked ? 'Cours verrouillé' : 'Nouveau créneau perso',
+          locked,
+          source: 'manual'
+        };
+        const all = state.calendar.events;
+        const dayEvents = all.filter((e) => e.dateKey === dateKey).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const target = dayEvents[index];
+        if (!target) {
+          all.push(ev);
+        } else {
+          const pos = all.indexOf(target);
+          all.splice(pos, 0, ev);
+        }
+        save();
+        render();
+        toast('Créneau ajouté — clique sur le texte ou l’heure pour modifier.');
       };
 
       const renderWeeklyTodoSection = () => {
@@ -499,6 +593,9 @@
       };
 
       const renderToday = () => {
+        const todayKey = getLocalDayKey();
+        const dayBlocks = getEventsForDate(todayKey);
+
         let checkedTotal = 0;
         let maxTotal = state.habits.length * 7;
         state.habits.forEach((h) => h.days.forEach((d) => { if (d) checkedTotal++; }));
@@ -537,29 +634,28 @@
               : state.religion.history.map((h) => `
                 <div class="p-2.5 rounded-xl bg-cream border border-sand text-xs space-y-1">
                   <div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${h.prayers.length}/5 prières</div>
-                  <div class="text-taupe">
-                    ${h.prayers.length ? h.prayers.join(', ') : 'Aucune prière'}
-                    ${h.quran ? ' · Coran ✓' : ''}
-                    ${h.learning ? ' · Apprentissage ✓' : ''}
-                    ${h.custom && h.custom.length ? ' · ' + h.custom.join(', ') : ''}
-                  </div>
+                  <div class="text-taupe">${h.prayers.length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div>
                 </div>
               `).join('')}
           </div>
         `;
 
-        const blockItems = state.timeBlocks.map((b) => `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}">
-            <div>
-              <div class="text-xs font-semibold text-gold">${escapeHtml(b.time)}</div>
-              <div class="text-sm font-medium text-espresso">${escapeHtml(b.title)}</div>
+        const blockRows = dayBlocks.length === 0
+          ? `<div class="p-4 rounded-2xl bg-travertine border border-sand text-xs text-taupe">Aucun créneau aujourd’hui. Ajoute un bloc ci-dessous ou importe ton .ics dans <strong>Université</strong>.</div>`
+          : dayBlocks.map((b, idx) => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
+                <input type="text" value="${escapeHtml(b.time)}" data-action="edit-event-time" data-id="${b.id}" class="studio-input rounded-xl px-2.5 py-1 text-xs font-semibold text-gold w-36 shrink-0" />
+                <input type="text" value="${escapeHtml(b.title)}" data-action="edit-event-title" data-id="${b.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 min-w-0" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" data-action="insert-block-before" data-date="${todayKey}" data-idx="${idx}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Avant</button>
+                <button type="button" data-action="insert-block-after" data-date="${todayKey}" data-idx="${idx + 1}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Après</button>
+                <button type="button" data-action="toggle-event-lock" data-id="${b.id}" class="btn-secondary text-[11px] px-2.5 py-1 rounded-xl font-semibold">${b.locked ? '🔒 Cours' : '🔓 Perso'}</button>
+                <button type="button" data-action="del-event" data-id="${b.id}" class="text-xs text-taupe hover:text-brand px-1.5">✕</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-action="toggle-lock" data-id="${b.id}" class="btn-secondary text-xs px-2.5 py-1 rounded-xl font-medium">${b.locked ? '🔒 Verrouillé' : '🔓 Libre'}</button>
-              <button type="button" data-action="del-block" data-id="${b.id}" class="text-xs text-taupe hover:text-brand px-1">✕</button>
-            </div>
-          </div>
-        `).join('');
+          `).join('');
 
         return `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -612,85 +708,436 @@
             ${renderWeeklyTodoSection()}
 
             <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
-              <div>
-                <h2 class="text-lg font-bold text-espresso">Blocs de temps</h2>
-                <p class="text-xs text-taupe">Verrouille tes cours pour identifier tes créneaux libres.</p>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-bold text-espresso">Blocs de temps du jour (Liste verticale)</h2>
+                  <p class="text-xs text-taupe">Synchronisés avec ton calendrier de l’onglet Université. Les cours importés sont verrouillés.</p>
+                </div>
+                <button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${blockItems}</div>
+              <div class="space-y-2">${blockRows}</div>
               <form id="addBlockForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input id="blockTimeInput" type="text" placeholder="Ex: 19:00 – 20:00" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                <input id="blockTitleInput" type="text" placeholder="Activité ou cours" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter un bloc</button>
+                <input id="blockTitleInput" type="text" placeholder="Activité ou créneau perso" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter en fin de liste</button>
               </form>
             </section>
           </div>
         `;
       };
 
+      const renderCalendarGrid = () => {
+        const cal = state.calendar;
+        const anchor = new Date(cal.anchorDate + 'T12:00:00');
+        const monday = getMondayOfWeek(anchor);
+
+        let viewContent = '';
+        if (cal.view === 'day') {
+          const evs = getEventsForDate(cal.anchorDate);
+          viewContent = `
+            <div class="p-4 rounded-2xl bg-travertine border border-sand space-y-2.5">
+              <div class="text-sm font-bold text-espresso">${escapeHtml(anchor.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+              ${evs.length === 0 ? `<p class="text-xs text-taupe">Aucun cours ou bloc ce jour.</p>` : evs.map((e) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${e.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}">
+                  <div class="text-xs sm:text-sm"><strong class="text-gold">${escapeHtml(e.time)}</strong> · ${escapeHtml(e.title)}</div>
+                  <span class="text-[11px] font-semibold text-taupe">${e.locked ? '🔒 Cours' : '🔓 Perso'}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (cal.view === 'month') {
+          const year = anchor.getFullYear();
+          const month = anchor.getMonth();
+          const firstDay = new Date(year, month, 1);
+          const startMonday = getMondayOfWeek(firstDay);
+          const cells = [];
+          for (let i = 0; i < 42; i++) {
+            const d = new Date(startMonday);
+            d.setDate(startMonday.getDate() + i);
+            const key = getLocalDayKey(d);
+            const inMonth = d.getMonth() === month;
+            const count = getEventsForDate(key).length;
+            cells.push(`
+              <button type="button" data-action="cal-pick-day" data-date="${key}" class="p-2 rounded-xl border text-left transition ${key === cal.anchorDate ? 'bg-brand-soft border-brand' : 'bg-white border-sand/80 hover:bg-travertine'} ${inMonth ? '' : 'opacity-45'}">
+                <div class="text-xs font-bold text-espresso">${d.getDate()}</div>
+                <div class="text-[10px] text-gold font-semibold mt-0.5">${count ? `${count} bloc(s)` : '—'}</div>
+              </button>
+            `);
+          }
+          viewContent = `
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-taupe mb-1.5">${WEEK_DAYS.map((d) => `<div>${d.slice(0, 3)}</div>`).join('')}</div>
+            <div class="grid grid-cols-7 gap-1.5">${cells.join('')}</div>
+          `;
+        } else {
+          const cols = WEEK_DAYS.map((label, idx) => {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + idx);
+            const key = getLocalDayKey(d);
+            const evs = getEventsForDate(key);
+            return `
+              <div class="p-3 rounded-2xl bg-travertine border border-sand space-y-2 min-h-[170px]">
+                <div class="flex items-center justify-between border-b border-sand pb-1.5">
+                  <span class="text-xs font-bold text-gold">${label}</span>
+                  <span class="text-[11px] font-semibold text-taupe">${d.getDate()}/${d.getMonth() + 1}</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${evs.length === 0 ? `<p class="text-[11px] text-taupe italic">Libre</p>` : evs.map((e) => `
+                    <div class="p-2 rounded-xl border text-xs ${e.locked ? 'bg-cream border-sand' : 'bg-white border-sand'}">
+                      <div class="font-bold text-gold text-[11px]">${escapeHtml(e.time)}</div>
+                      <div class="font-medium text-espresso leading-snug">${escapeHtml(e.title)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          });
+          viewContent = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">${cols.join('')}</div>`;
+        }
+
+        return `
+          <section class="mosaic-card rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-espresso">Calendrier universitaire & horaire</h2>
+                <p class="text-xs text-taupe">Vue ${cal.view === 'week' ? 'Semaine' : cal.view === 'day' ? 'Jour' : 'Mois'} · Date active : ${escapeHtml(cal.anchorDate)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="cal-prev" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold">←</button>
+                <button type="button" data-action="cal-today" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold">Aujourd’hui</button>
+                <button type="button" data-action="cal-next" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold">→</button>
+                <div class="flex gap-1 bg-travertine p-1 rounded-xl border border-sand ml-1">
+                  ${[['day', 'Jour'], ['week', 'Semaine'], ['month', 'Mois']].map(([v, lbl]) => `
+                    <button type="button" data-action="cal-view" data-view="${v}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${cal.view === v ? 'btn-primary' : 'text-espresso'}">${lbl}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            ${viewContent}
+
+            <div class="pt-3 border-t border-sand space-y-3">
+              <div class="text-xs font-bold text-taupe uppercase">Import TimeEdit / .ics (URL, fichier ou texte collé)</div>
+              <form id="icsUrlForm" class="flex flex-col sm:flex-row gap-2">
+                <input id="icsUrlInput" type="url" value="${escapeHtml(cal.icsLink || '')}" placeholder="https://cloud.timeedit.net/.../*.ics" class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" />
+                <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Charger l’URL</button>
+              </form>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-taupe">Importer un fichier .ics</label>
+                  <input id="icsFileInput" type="file" accept=".ics,text/calendar" class="studio-input w-full rounded-xl px-3 py-2 text-xs" />
+                </div>
+                <form id="icsPasteForm" class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-taupe">Ou coller le contenu .ics (secours si CORS bloque TimeEdit)</label>
+                  <div class="flex gap-2">
+                    <textarea id="icsPasteArea" rows="2" placeholder="BEGIN:VCALENDAR..." class="studio-input flex-1 rounded-xl p-2 text-xs"></textarea>
+                    <button type="submit" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold self-end">Importer</button>
+                  </div>
+                </form>
+              </div>
+              ${cal.icsStatus ? `<p class="text-xs font-semibold text-gold">${escapeHtml(cal.icsStatus)}</p>` : ''}
+            </div>
+          </section>
+        `;
+      };
+
+      const renderUni = () => {
+        const course = state.courses.find((c) => c.id === state.selectedCourseId) || state.courses[0];
+        if (course && !course.chapters.some((ch) => ch.id === state.selectedChapterId)) state.selectedChapterId = course.chapters[0].id;
+        const chapter = course.chapters.find((ch) => ch.id === state.selectedChapterId) || course.chapters[0];
+        const fieldMap = { prof: 'prof', notes: 'notes', exercises: 'exercises', tp: 'tp' };
+        const activeKey = fieldMap[state.courseSubtab] || 'notes';
+
+        return `
+          <div class="space-y-5">
+            ${renderCalendarGrid()}
+
+            <section class="mosaic-card rounded-3xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-espresso">Mes cours</h2>
+                <form id="addCourseForm" class="flex gap-2">
+                  <input id="newCourseInput" type="text" placeholder="Nouveau cours..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required />
+                  <button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Ajouter</button>
+                </form>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${state.courses.map((c) => `<button type="button" data-action="select-course" data-id="${c.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${c.id === course.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(c.name)}</button>`).join('')}
+              </div>
+              <div class="pt-3 border-t border-sand flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                <div class="flex items-center gap-2 flex-1">
+                  <span class="text-xs font-semibold text-taupe uppercase">Renommer :</span>
+                  <input id="renameCourseInput" type="text" value="${escapeHtml(course.name)}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 max-w-xs" />
+                </div>
+                <form id="addChapterForm" class="flex gap-2">
+                  <input id="newChapterInput" type="text" placeholder="Ex: Chapitre 3 : ..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required />
+                  <button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Ajouter un chapitre</button>
+                </form>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${course.chapters.map((ch) => `<button type="button" data-action="select-chapter" data-id="${ch.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${ch.id === chapter.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(ch.title)}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap gap-1.5 bg-travertine p-1.5 rounded-2xl border border-sand">
+                ${[['prof', 'Cours du prof'], ['notes', 'Mes notes'], ['exercises', 'Exercices'], ['tp', 'TP / Labo']].map(([k, lbl]) => `<button type="button" data-action="select-subtab" data-sub="${k}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.courseSubtab === k ? 'btn-primary' : 'text-espresso hover:bg-cream'}">${lbl}</button>`).join('')}
+              </div>
+              <textarea id="chapterEditor" rows="5" class="studio-input w-full rounded-2xl p-3.5 text-sm leading-relaxed" placeholder="Écris ici… sauvegarde automatique">${escapeHtml(chapter[activeKey])}</textarea>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <section class="mosaic-card rounded-3xl p-5 space-y-3">
+                <h3 class="text-base font-bold text-espresso">Échéances & Devoirs</h3>
+                <div class="space-y-2">
+                  ${state.deadlines.map((d) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${d.done ? 'checked' : ''} data-action="toggle-deadline" data-id="${d.id}" class="w-4 h-4" /><span class="${d.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(d.text)}</span></label><span class="text-xs text-gold font-semibold">${escapeHtml(d.due)}</span></div>`).join('')}
+                </div>
+                <form id="addDeadlineForm" class="flex flex-col sm:flex-row gap-2">
+                  <input id="deadlineText" type="text" placeholder="Nouveau devoir..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
+                  <input id="deadlineDate" type="date" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                  <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button>
+                </form>
+              </section>
+              <section class="mosaic-card rounded-3xl p-5 space-y-3">
+                <h3 class="text-base font-bold text-espresso">Plan d’étude & Apprentissage</h3>
+                <div class="p-3 rounded-2xl bg-cream border border-sand text-xs text-espresso"><span class="font-bold text-gold">Suggestion du jour :</span> fais 1 session Pomodoro de 25 min sur <span class="font-semibold">${escapeHtml(course.name)}</span> puis 3 flashcards.</div>
+                <div class="space-y-2">
+                  ${state.studyPlan.map((sp) => `<label class="flex items-center gap-2 p-2.5 rounded-xl bg-travertine border border-sand cursor-pointer text-sm"><input type="checkbox" ${sp.done ? 'checked' : ''} data-action="toggle-study" data-id="${sp.id}" class="w-4 h-4" /><span class="${sp.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(sp.text)}</span></label>`).join('')}
+                </div>
+                <form id="addStudyForm" class="flex gap-2">
+                  <input id="studyText" type="text" placeholder="Objectif d’étude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
+                  <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button>
+                </form>
+              </section>
+            </div>
+          </div>
+        `;
+      };
+
+      const getFilteredCardPool = () => {
+        const base = state.revisions.filterCourse === 'ALL' ? state.cards : state.cards.filter((c) => c.courseId === state.revisions.filterCourse);
+        const byId = new Map(base.map((c) => [c.id, c]));
+        const ordered = [];
+        state.revisions.orderIds.forEach((id) => { if (byId.has(id)) ordered.push(byId.get(id)); });
+        base.forEach((c) => { if (!ordered.includes(c)) ordered.push(c); });
+        return ordered;
+      };
+
+      const recordCardResult = (card, isCorrect) => {
+        if (isCorrect) {
+          card.level = Math.min(4, (card.level || 1) + 1);
+          toast('Super ! Intervalle avancé (J+' + [1, 3, 7, 14][card.level - 1] + ').');
+        } else {
+          card.level = 1;
+          card.fails = (card.fails || 0) + 1;
+          if (card.fails >= 2) {
+            const existing = state.mistakes.find((m) => m.cardId === card.id);
+            if (existing) existing.count = card.fails;
+            else state.mistakes.unshift({ id: uid(), cardId: card.id, courseId: card.courseId, question: card.front, count: card.fails, note: 'Ajoutée automatiquement après 2 erreurs.' });
+            toast('Ajoutée au Carnet de fautes (' + getCourseName(card.courseId) + ') !');
+          } else toast('À revoir bientôt (1 erreur sur cette carte).');
+        }
+        state.revisions.flipped = false; state.revisions.selectedQuizOpt = null; state.revisions.index += 1;
+        save(); render();
+      };
+
+      const renderRevisions = () => {
+        const pool = getFilteredCardPool();
+        const card = pool.length ? pool[state.revisions.index % pool.length] : null;
+        const levelLabels = ['J+1', 'J+3', 'J+7', 'J+14'];
+        let body = '';
+        if (!card) body = `<div class="p-6 text-center text-sm text-taupe">Aucune carte pour ce filtre.</div>`;
+        else if (state.revisions.mode === 'flashcards') {
+          body = `
+            <div class="perspective-1000 max-w-xl mx-auto">
+              <div id="flashcardEl" class="flip-card ${state.revisions.flipped ? 'flipped' : ''} cursor-pointer">
+                <div class="flip-inner min-h-[200px]">
+                  <div class="flip-face mosaic-card rounded-3xl p-6 flex flex-col justify-between min-h-[200px]">
+                    <div class="flex items-center justify-between text-xs font-semibold"><span class="px-2.5 py-1 rounded-full bg-cream text-brand">${escapeHtml(getCourseName(card.courseId))}</span><span class="px-2.5 py-1 rounded-full bg-travertine border border-sand text-gold">${levelLabels[(card.level || 1) - 1]}</span></div>
+                    <p class="text-lg font-bold text-center text-espresso my-4">${escapeHtml(card.front)}</p>
+                    <p class="text-xs text-center text-taupe">Clique pour retourner</p>
+                  </div>
+                  <div class="flip-face flip-back mosaic-card rounded-3xl p-6 flex flex-col justify-between min-h-[200px] bg-cream">
+                    <span class="text-xs font-semibold text-gold uppercase">Réponse</span>
+                    <p class="text-base font-semibold text-center text-espresso my-4">${escapeHtml(card.back)}</p>
+                    <p class="text-xs text-center text-taupe">Auto-évalue-toi ci-dessous</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-center gap-3 mt-4">
+              <button type="button" data-action="rev-wrong" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">À revoir</button>
+              <button type="button" data-action="rev-right" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold">Je savais ✓</button>
+            </div>`;
+        } else if (state.revisions.mode === 'quiz') {
+          body = `<div class="max-w-xl mx-auto space-y-4"><p class="text-lg font-bold text-espresso">${escapeHtml(card.front)}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${card.quizOptions.map((opt, idx) => `<button type="button" data-action="quiz-opt" data-idx="${idx}" class="btn-secondary text-left px-4 py-3 rounded-2xl text-sm font-medium">${escapeHtml(opt)}</button>`).join('')}</div></div>`;
+        } else {
+          body = `<div class="max-w-xl mx-auto space-y-4"><p class="text-base font-bold text-espresso">${escapeHtml(card.openQuestion)}</p><textarea rows="3" class="studio-input w-full rounded-2xl p-3 text-sm" placeholder="Rédige ta réponse..."></textarea><div class="flex justify-center gap-3"><button type="button" data-action="rev-wrong" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Incomplet</button><button type="button" data-action="rev-right" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold">Bien compris ✓</button></div></div>`;
+        }
+        return `<section class="mosaic-card rounded-3xl p-5 space-y-5"><div class="flex flex-wrap items-center justify-between gap-3"><select id="revFilterSelect" class="studio-input rounded-xl px-3 py-2 text-sm font-semibold"><option value="ALL" ${state.revisions.filterCourse === 'ALL' ? 'selected' : ''}>🌟 Mix Complet</option>${state.courses.map((c) => `<option value="${c.id}" ${state.revisions.filterCourse === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select><div class="flex gap-1.5 bg-travertine p-1 rounded-2xl border border-sand">${[['flashcards', 'Flashcards'], ['quiz', 'Quiz'], ['open', 'Questions ouvertes']].map(([m, lbl]) => `<button type="button" data-action="rev-mode" data-mode="${m}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.revisions.mode === m ? 'btn-primary' : 'text-espresso'}">${lbl}</button>`).join('')}</div></div>${body}</section>`;
+      };
+
+      const renderMistakes = () => {
+        const list = state.mistakeFilter === 'ALL' ? state.mistakes : state.mistakes.filter((m) => m.courseId === state.mistakeFilter);
+        return `<section class="mosaic-card rounded-3xl p-5 space-y-4"><h2 class="text-lg font-bold text-espresso">Carnet de fautes</h2><div class="flex flex-wrap gap-2"><button type="button" data-action="mistake-filter" data-id="ALL" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.mistakeFilter === 'ALL' ? 'btn-primary' : 'btn-secondary'}">Tous</button>${state.courses.map((c) => `<button type="button" data-action="mistake-filter" data-id="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${state.mistakeFilter === c.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(c.name)}</button>`).join('')}</div><div class="space-y-3">${list.length === 0 ? `<div class="p-6 text-center text-sm text-taupe">Aucune faute enregistrée.</div>` : list.map((m) => `<div class="p-4 rounded-2xl bg-travertine border border-sand space-y-2"><div class="flex justify-between text-xs"><span class="font-bold text-brand">${escapeHtml(getCourseName(m.courseId))}</span><span class="font-semibold text-gold">${m.count} erreurs</span></div><p class="text-sm font-bold text-espresso">${escapeHtml(m.question)}</p><input type="text" value="${escapeHtml(m.note)}" data-action="mistake-note" data-id="${m.id}" class="studio-input w-full rounded-xl px-3 py-1.5 text-xs" /><button type="button" data-action="resolve-mistake" data-id="${m.id}" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold">Marquer comme maîtrisé</button></div>`).join('')}</div></section>`;
+      };
+
+      const formatMMSS = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+      const renderPomodoro = () => {
+        const circ = 2 * Math.PI * 98;
+        const offset = circ * (1 - (state.pomodoro.durationSec > 0 ? state.pomodoro.remainingSec / state.pomodoro.durationSec : 0));
+        return `<section class="mosaic-card rounded-3xl p-6 max-w-2xl mx-auto space-y-5 text-center"><h2 class="text-lg font-bold text-espresso">Pomodoro Focus</h2><p class="text-sm font-semibold text-brand">${state.pomodoro.completedCycles} / ${state.pomodoro.targetCycles} cycles faits</p><div class="relative w-60 h-60 mx-auto flex items-center justify-center"><svg class="w-full h-full -rotate-90" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="none" stroke="#EFE8DC" stroke-width="10" /><circle id="pomoRing" cx="110" cy="110" r="98" fill="none" stroke="#B88E28" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase text-gold">${state.pomodoro.phase === 'focus' ? 'Concentration' : 'Pause'}</span><span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(state.pomodoro.remainingSec)}</span></div></div><div class="flex justify-center gap-2"><button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button><button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button><button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button></div></section>`;
+      };
+
+      const renderBudget = () => {
+        const monthlyBudget = Number(state.monthlyBudget || 0);
+        const expense = state.budget.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const remaining = monthlyBudget - expense;
+        return `<div class="space-y-5"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Budget</div><input id="monthlyBudgetInput" type="number" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Dépensé</div><div class="text-2xl font-bold mt-2">-${expense.toFixed(2)} €</div></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Reste</div><div class="text-2xl font-bold text-gold mt-2">${remaining.toFixed(2)} €</div></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Économies</div><input id="savingsInput" type="number" value="${Number(state.savingsGoal || 0)}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" /></div></div><section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold">Journal des transactions</h3><form id="addBudgetForm" class="flex flex-wrap gap-2"><input id="budLabel" type="text" placeholder="Libellé" class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="budAmount" type="number" step="0.01" placeholder="€" class="studio-input w-28 rounded-xl px-3 py-2 text-sm" required /><select id="budType" class="studio-input rounded-xl px-3 py-2 text-sm"><option value="expense">Dépense</option><option value="income">Revenu</option></select><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button></form><div class="space-y-2">${state.budget.map((t) => `<div class="flex justify-between p-2.5 rounded-xl bg-travertine border border-sand text-sm"><span>${escapeHtml(t.label)}</span><div class="flex gap-3"><strong class="${t.type === 'income' ? 'text-gold' : ''}">${t.type === 'income' ? '+' : '-'}${Number(t.amount).toFixed(2)} €</strong><button type="button" data-action="del-budget" data-id="${t.id}" class="text-taupe">✕</button></div></div>`).join('')}</div></section></div>`;
+      };
+
+      const renderPersonal = () => {
+        const phases = ['Phase 1', 'Phase 2'];
+        const activePhase = state.personal.marvelTab || 'Phase 1';
+        const movies = state.personal.marvelMovies.filter((m) => m.phase === activePhase);
+        return `<section class="mosaic-card rounded-3xl p-5 space-y-4"><h2 class="text-lg font-bold">Marvel Universe</h2><div class="flex gap-2">${phases.map((ph) => `<button type="button" data-action="marvel-tab" data-phase="${ph}" class="px-3.5 py-2 rounded-xl text-xs font-semibold ${ph === activePhase ? 'btn-primary' : 'btn-secondary'}">${ph}</button>`).join('')}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${movies.map((m, idx) => `<button type="button" data-action="mark-watched" data-id="${m.id}" class="prayer-pill ${m.watched ? 'prayed' : ''} text-left px-3.5 py-3 rounded-2xl flex justify-between"><span class="text-sm font-semibold">${idx + 1}. ${escapeHtml(m.title)}</span><span class="text-xs font-bold">${m.watched ? 'Watched ✓' : 'Not watched'}</span></button>`).join('')}</div></section>`;
+      };
+
       const render = () => {
-        ensureDailyAndWeekly(state);
+        ensureStateShape(state);
         updateNavStyles();
         const main = document.getElementById('appMain');
         if (!main) return;
-        main.innerHTML = renderToday();
+        const map = { today: renderToday, uni: renderUni, revisions: renderRevisions, mistakes: renderMistakes, pomodoro: renderPomodoro, budget: renderBudget, personal: renderPersonal };
+        main.innerHTML = (map[state.activeTab] || renderToday)();
         bindDynamicEvents();
       };
 
       const bindDynamicEvents = () => {
         const addHabitForm = document.getElementById('addHabitForm');
-        if (addHabitForm) {
-          addHabitForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = document.getElementById('newHabitInput').value.trim();
-            if (!val) return;
-            state.habits.push({ id: uid(), name: val, days: [false, false, false, false, false, false, false] });
-            save(); render();
-          });
-        }
+        if (addHabitForm) addHabitForm.addEventListener('submit', (e) => { e.preventDefault(); const v = document.getElementById('newHabitInput').value.trim(); if (!v) return; state.habits.push({ id: uid(), name: v, days: [false, false, false, false, false, false, false] }); save(); render(); });
+
         const quranToggle = document.getElementById('quranToggle');
         if (quranToggle) quranToggle.addEventListener('change', (e) => { state.religion.quran = e.target.checked; save(); });
+
         const relLearnToggle = document.getElementById('relLearnToggle');
         if (relLearnToggle) relLearnToggle.addEventListener('change', (e) => { state.religion.learning = e.target.checked; save(); });
+
         const addRelForm = document.getElementById('addRelForm');
-        if (addRelForm) {
-          addRelForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = document.getElementById('newRelInput').value.trim();
-            if (!val) return;
-            state.religion.custom.push({ id: uid(), name: val, done: false });
-            save(); render();
-          });
-        }
+        if (addRelForm) addRelForm.addEventListener('submit', (e) => { e.preventDefault(); const v = document.getElementById('newRelInput').value.trim(); if (!v) return; state.religion.custom.push({ id: uid(), name: v, done: false }); save(); render(); });
+
         const addBlockForm = document.getElementById('addBlockForm');
-        if (addBlockForm) {
-          addBlockForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const t = document.getElementById('blockTimeInput').value.trim();
-            const title = document.getElementById('blockTitleInput').value.trim();
-            if (!t || !title) return;
-            state.timeBlocks.push({ id: uid(), time: t, title, locked: false });
-            save(); render();
-          });
-        }
+        if (addBlockForm) addBlockForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = document.getElementById('blockTimeInput').value.trim();
+          const title = document.getElementById('blockTitleInput').value.trim();
+          if (!t || !title) return;
+          state.calendar.events.push({ id: uid(), dateKey: getLocalDayKey(), time: t, title, locked: false, source: 'manual' });
+          save(); render();
+        });
+
+        const icsUrlForm = document.getElementById('icsUrlForm');
+        if (icsUrlForm) icsUrlForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const url = document.getElementById('icsUrlInput').value.trim();
+          state.calendar.icsLink = url;
+          if (!url) { save(); return; }
+          fetch(url)
+            .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+            .then((txt) => {
+              const parsed = parseIcsEvents(txt);
+              state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
+              state.calendar.icsStatus = `${parsed.length} événement(s) importé(s) depuis l’URL.`;
+              save(); render(); toast('Calendrier .ics importé !');
+            })
+            .catch(() => {
+              state.calendar.icsStatus = 'Lien bloqué par CORS : télécharge le .ics dans Safari ou colle son texte à droite.';
+              save(); render(); toast('Import direct bloqué par le navigateur.');
+            });
+        });
+
+        const icsFileInput = document.getElementById('icsFileInput');
+        if (icsFileInput) icsFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseIcsEvents(String(reader.result || ''));
+            state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
+            state.calendar.icsStatus = `${parsed.length} événement(s) importé(s) depuis ${file.name}.`;
+            save(); render(); toast('Fichier .ics importé !');
+          };
+          reader.readAsText(file);
+        });
+
+        const icsPasteForm = document.getElementById('icsPasteForm');
+        if (icsPasteForm) icsPasteForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txt = document.getElementById('icsPasteArea').value.trim();
+          const parsed = parseIcsEvents(txt);
+          if (!parsed.length) { toast('Aucun événement VEVENT détecté.'); return; }
+          state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
+          state.calendar.icsStatus = `${parsed.length} événement(s) importé(s) depuis le texte collé.`;
+          save(); render(); toast('Horaire importé !');
+        });
+
+        const addCourseForm = document.getElementById('addCourseForm');
+        if (addCourseForm) addCourseForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('newCourseInput').value.trim(); if (!name) return; const id = uid(); state.courses.push({ id, name, chapters: [{ id: 'ch1', title: 'Chapitre 1', prof: '', notes: '', exercises: '', tp: '' }] }); state.selectedCourseId = id; state.selectedChapterId = 'ch1'; save(); render(); });
+
+        const renameInput = document.getElementById('renameCourseInput');
+        if (renameInput) { renameInput.addEventListener('input', (e) => { const c = state.courses.find((x) => x.id === state.selectedCourseId); if (c) { c.name = e.target.value; save(); } }); renameInput.addEventListener('change', () => render()); }
+
+        const addChapterForm = document.getElementById('addChapterForm');
+        if (addChapterForm) addChapterForm.addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('newChapterInput').value.trim(); const c = state.courses.find((x) => x.id === state.selectedCourseId); if (!c || !title) return; const chId = uid(); c.chapters.push({ id: chId, title, prof: '', notes: '', exercises: '', tp: '' }); state.selectedChapterId = chId; save(); render(); });
+
+        const chapterEditor = document.getElementById('chapterEditor');
+        if (chapterEditor) chapterEditor.addEventListener('input', (e) => { const c = state.courses.find((x) => x.id === state.selectedCourseId); const ch = c && c.chapters.find((x) => x.id === state.selectedChapterId); if (ch) { ch[state.courseSubtab] = e.target.value; save(); } });
+
+        const addDeadlineForm = document.getElementById('addDeadlineForm');
+        if (addDeadlineForm) addDeadlineForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('deadlineText').value.trim(); const due = document.getElementById('deadlineDate').value; if (!text || !due) return; state.deadlines.push({ id: uid(), courseId: state.selectedCourseId, text, due, done: false }); save(); render(); });
+
+        const addStudyForm = document.getElementById('addStudyForm');
+        if (addStudyForm) addStudyForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('studyText').value.trim(); if (!text) return; state.studyPlan.push({ id: uid(), courseId: state.selectedCourseId, text, done: false }); save(); render(); });
+
+        const revFilter = document.getElementById('revFilterSelect');
+        if (revFilter) revFilter.addEventListener('change', (e) => { state.revisions.filterCourse = e.target.value; state.revisions.index = 0; state.revisions.flipped = false; save(); render(); });
+
+        const flashcardEl = document.getElementById('flashcardEl');
+        if (flashcardEl) flashcardEl.addEventListener('click', () => { state.revisions.flipped = !state.revisions.flipped; flashcardEl.classList.toggle('flipped', state.revisions.flipped); });
+
+        const startBtn = document.getElementById('pomoStartBtn');
+        if (startBtn) startBtn.addEventListener('click', () => {
+          if (pomoInterval) return;
+          pomoInterval = setInterval(() => {
+            if (state.pomodoro.remainingSec > 0) {
+              state.pomodoro.remainingSec -= 1;
+              const disp = document.getElementById('pomoDisplay');
+              if (disp) disp.textContent = formatMMSS(state.pomodoro.remainingSec);
+            } else {
+              clearInterval(pomoInterval); pomoInterval = null; playChime();
+              if (state.pomodoro.phase === 'focus') { state.pomodoro.completedCycles += 1; state.pomodoro.phase = 'break'; state.pomodoro.durationSec = state.pomodoro.breakMin * 60; state.pomodoro.remainingSec = state.pomodoro.breakMin * 60; }
+              else { state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; }
+              save(); render();
+            }
+          }, 1000);
+        });
+
+        const pauseBtn = document.getElementById('pomoPauseBtn');
+        if (pauseBtn) pauseBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; save(); });
+
+        const resetBtn = document.getElementById('pomoResetBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; save(); render(); });
+
+        const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
+        if (monthlyBudgetInput) monthlyBudgetInput.addEventListener('change', (e) => { state.monthlyBudget = Math.max(0, parseFloat(e.target.value) || 0); save(); render(); });
+
+        const savingsInput = document.getElementById('savingsInput');
+        if (savingsInput) savingsInput.addEventListener('change', (e) => { state.savingsGoal = Math.max(0, parseFloat(e.target.value) || 0); save(); });
+
+        const addBudgetForm = document.getElementById('addBudgetForm');
+        if (addBudgetForm) addBudgetForm.addEventListener('submit', (e) => { e.preventDefault(); const label = document.getElementById('budLabel').value.trim(); const amount = parseFloat(document.getElementById('budAmount').value); const type = document.getElementById('budType').value; if (!label || isNaN(amount) || amount <= 0) return; state.budget.unshift({ id: uid(), label, amount, type, category: type === 'income' ? 'Revenus' : 'Autre' }); save(); render(); });
       };
 
       const bindGlobalEvents = () => {
-        document.getElementById('mainNav').addEventListener('click', (e) => {
-          const btn = e.target.closest('.nav-tab');
-          if (!btn) return;
-          state.activeTab = btn.dataset.tab;
-          save(); render();
-        });
-        document.getElementById('newQuoteBtn').addEventListener('click', () => {
-          state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length;
-          save(); renderHeaderQuote();
-        });
-        document.getElementById('resetDemoBtn').addEventListener('click', () => {
-          clearInterval(pomoInterval); pomoInterval = null;
-          state = createDefaultState();
-          save(); renderHeaderQuote(); render();
-          toast('Démo réinitialisée !');
-        });
+        document.getElementById('mainNav').addEventListener('click', (e) => { const btn = e.target.closest('.nav-tab'); if (!btn) return; state.activeTab = btn.dataset.tab; save(); render(); });
+        document.getElementById('newQuoteBtn').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length; save(); renderHeaderQuote(); });
+        document.getElementById('resetDemoBtn').addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state = createDefaultState(); save(); renderHeaderQuote(); render(); toast('Démo réinitialisée !'); });
 
         const main = document.getElementById('appMain');
         main.addEventListener('submit', (e) => {
@@ -708,65 +1155,77 @@
         main.addEventListener('click', (e) => {
           const el = e.target.closest('[data-action]');
           if (!el) return;
-          const act = el.dataset.action;
-          const id = el.dataset.id;
+          const act = el.dataset.action, id = el.dataset.id;
 
-          if (act === 'toggle-prayer') {
+          if (act === 'go-calendar-tab') { state.activeTab = 'uni'; save(); render(); }
+          else if (act === 'cal-view') { state.calendar.view = el.dataset.view; save(); render(); }
+          else if (act === 'cal-today') { state.calendar.anchorDate = getLocalDayKey(); save(); render(); }
+          else if (act === 'cal-pick-day') { state.calendar.anchorDate = el.dataset.date; state.calendar.view = 'day'; save(); render(); }
+          else if (act === 'cal-prev' || act === 'cal-next') {
+            const delta = act === 'cal-next' ? 1 : -1;
+            const d = new Date(state.calendar.anchorDate + 'T12:00:00');
+            if (state.calendar.view === 'month') d.setMonth(d.getMonth() + delta);
+            else if (state.calendar.view === 'week') d.setDate(d.getDate() + 7 * delta);
+            else d.setDate(d.getDate() + delta);
+            state.calendar.anchorDate = getLocalDayKey(d);
+            save(); render();
+          } else if (act === 'insert-block-before' || act === 'insert-block-after') {
+            insertScheduleBlock(el.dataset.date, parseInt(el.dataset.idx, 10), false);
+          } else if (act === 'toggle-event-lock') {
+            const ev = state.calendar.events.find((x) => x.id === id);
+            if (ev) { ev.locked = !ev.locked; save(); render(); }
+          } else if (act === 'del-event') {
+            state.calendar.events = state.calendar.events.filter((x) => x.id !== id);
+            save(); render();
+          } else if (act === 'toggle-prayer') {
             const p = state.religion.prayers.find((x) => x.id === id);
             if (p) { p.done = !p.done; save(); render(); }
           } else if (act === 'reset-religion-now') {
-            archiveAndResetReligion(state, true);
-            save(); render();
+            archiveAndResetReligion(state, true); save(); render();
           } else if (act === 'toggle-religion-history') {
-            state.religion.showHistory = !state.religion.showHistory;
-            save(); render();
+            state.religion.showHistory = !state.religion.showHistory; save(); render();
           } else if (act === 'del-rel-custom') {
-            state.religion.custom = state.religion.custom.filter((x) => x.id !== id);
-            save(); render();
+            state.religion.custom = state.religion.custom.filter((x) => x.id !== id); save(); render();
           } else if (act === 'toggle-week-task') {
-            const day = el.dataset.day;
-            const task = (state.weeklyTodo.days[day] || []).find((t) => t.id === id);
-            if (task) { task.done = el.checked; save(); render(); }
+            const t = (state.weeklyTodo.days[el.dataset.day] || []).find((x) => x.id === id);
+            if (t) { t.done = el.checked; save(); render(); }
           } else if (act === 'del-week-task') {
-            const day = el.dataset.day;
-            state.weeklyTodo.days[day] = (state.weeklyTodo.days[day] || []).filter((t) => t.id !== id);
-            save(); render();
+            state.weeklyTodo.days[el.dataset.day] = (state.weeklyTodo.days[el.dataset.day] || []).filter((x) => x.id !== id); save(); render();
           } else if (act === 'toggle-week-history') {
-            state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory;
-            save(); render();
+            state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory; save(); render();
           } else if (act === 'archive-week-now') {
             const hasTasks = WEEK_DAYS.some((d) => (state.weeklyTodo.days[d] || []).length > 0);
             if (!hasTasks) { toast('Aucune tâche à archiver cette semaine.'); return; }
-            state.weeklyTodo.history = [
-              { id: uid(), weekKey: state.weeklyTodo.weekKey, archivedAt: new Date().toLocaleDateString('fr-BE'), days: JSON.parse(JSON.stringify(state.weeklyTodo.days)) },
-              ...(state.weeklyTodo.history || [])
-            ].slice(0, 16);
-            state.weeklyTodo.days = createEmptyWeekDays();
-            save(); render(); toast('Semaine archivée dans l’historique !');
-          } else if (act === 'del-habit') {
-            state.habits = state.habits.filter((h) => h.id !== id);
-            save(); render();
-          } else if (act === 'toggle-lock') {
-            const b = state.timeBlocks.find((x) => x.id === id);
-            if (b) { b.locked = !b.locked; save(); render(); }
-          } else if (act === 'del-block') {
-            state.timeBlocks = state.timeBlocks.filter((x) => x.id !== id);
-            save(); render();
-          }
+            state.weeklyTodo.history = [{ id: uid(), weekKey: state.weeklyTodo.weekKey, archivedAt: new Date().toLocaleDateString('fr-BE'), days: JSON.parse(JSON.stringify(state.weeklyTodo.days)) }, ...(state.weeklyTodo.history || [])].slice(0, 16);
+            state.weeklyTodo.days = createEmptyWeekDays(); save(); render(); toast('Semaine archivée !');
+          } else if (act === 'del-habit') { state.habits = state.habits.filter((h) => h.id !== id); save(); render(); }
+          else if (act === 'select-course') { state.selectedCourseId = id; const c = state.courses.find((x) => x.id === id); if (c && c.chapters.length) state.selectedChapterId = c.chapters[0].id; save(); render(); }
+          else if (act === 'select-chapter') { state.selectedChapterId = id; save(); render(); }
+          else if (act === 'select-subtab') { state.courseSubtab = el.dataset.sub; save(); render(); }
+          else if (act === 'rev-mode') { state.revisions.mode = el.dataset.mode; state.revisions.flipped = false; save(); render(); }
+          else if (act === 'rev-right' || act === 'rev-wrong') { const pool = getFilteredCardPool(); const card = pool.length ? pool[state.revisions.index % pool.length] : null; if (card) recordCardResult(card, act === 'rev-right'); }
+          else if (act === 'quiz-opt') { const pool = getFilteredCardPool(); const card = pool.length ? pool[state.revisions.index % pool.length] : null; if (card) recordCardResult(card, parseInt(el.dataset.idx, 10) === card.quizAnswer); }
+          else if (act === 'mistake-filter') { state.mistakeFilter = id; save(); render(); }
+          else if (act === 'resolve-mistake') { state.mistakes = state.mistakes.filter((m) => m.id !== id); save(); render(); }
+          else if (act === 'del-budget') { state.budget = state.budget.filter((t) => t.id !== id); save(); render(); }
+          else if (act === 'marvel-tab') { state.personal.marvelTab = el.dataset.phase; save(); render(); }
+          else if (act === 'mark-watched') { const m = state.personal.marvelMovies.find((x) => x.id === id); if (m) { m.watched = !m.watched; save(); render(); } }
         });
 
         main.addEventListener('change', (e) => {
-          const el = e.target;
-          const act = el.dataset.action;
-          const id = el.dataset.id;
+          const el = e.target, act = el.dataset.action, id = el.dataset.id;
           if (!act) return;
-          if (act === 'toggle-habit') {
-            const h = state.habits.find((x) => x.id === id);
-            if (h) { h.days[parseInt(el.dataset.day, 10)] = el.checked; save(); render(); }
-          } else if (act === 'toggle-rel-custom') {
-            const x = state.religion.custom.find((i) => i.id === id);
-            if (x) { x.done = el.checked; save(); }
-          }
+          if (act === 'toggle-habit') { const h = state.habits.find((x) => x.id === id); if (h) { h.days[parseInt(el.dataset.day, 10)] = el.checked; save(); render(); } }
+          else if (act === 'toggle-rel-custom') { const x = state.religion.custom.find((i) => i.id === id); if (x) { x.done = el.checked; save(); } }
+          else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); render(); } }
+          else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); render(); } }
+        });
+
+        main.addEventListener('input', (e) => {
+          const el = e.target, act = el.dataset.action, id = el.dataset.id;
+          if (act === 'edit-event-time') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.time = el.value; save(); } }
+          else if (act === 'edit-event-title') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.title = el.value; save(); } }
+          else if (act === 'mistake-note') { const m = state.mistakes.find((x) => x.id === id); if (m) { m.note = el.value; save(); } }
         });
       };
 
