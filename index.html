@@ -643,4 +643,153 @@
           e.preventDefault();
           const parsed = parseIcsEvents(document.getElementById('icsPasteArea').value.trim());
           if (!parsed.length) { toast('Aucun événement VEVENT détecté.'); return; }
-          state.calendar.events = [...state.calendar.events
+          state.calendar.events = [...state.calendar.events.filter((ev) => ev.source !== 'ics'), ...parsed];
+          state.calendar.icsStatus = `${parsed.length} événement(s) importé(s).`;
+          save(); render(); toast('Horaire importé !');
+        });
+
+        const addSubjectForm = document.getElementById('addSubjectForm');
+        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('newSubjectName').value.trim(); const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0); if (!name) return; const id = uid(); state.gradeSubjects.push({ id, name, credits, assessments: [] }); state.selectedSubjectId = id; save(); render(); });
+        const addAssessmentForm = document.getElementById('addAssessmentForm');
+        if (addAssessmentForm) addAssessmentForm.addEventListener('submit', (e) => { e.preventDefault(); const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (!subj) return; const label = document.getElementById('assessLabel').value.trim(); const score = Number(document.getElementById('assessScore').value); const max = Math.max(1, Number(document.getElementById('assessMax').value) || 20); if (!label || isNaN(score)) return; subj.assessments.push({ id: uid(), label, score, max, weight: 100, overrideGrade: '' }); save(); render(); });
+        const addDeadlineForm = document.getElementById('addDeadlineForm');
+        if (addDeadlineForm) addDeadlineForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('deadlineText').value.trim(); const due = document.getElementById('deadlineDate').value; if (!text || !due) return; state.deadlines.push({ id: uid(), text, due, done: false }); save(); render(); });
+        const addStudyForm = document.getElementById('addStudyForm');
+        if (addStudyForm) addStudyForm.addEventListener('submit', (e) => { e.preventDefault(); const text = document.getElementById('studyText').value.trim(); if (!text) return; state.studyPlan.push({ id: uid(), text, done: false }); save(); render(); });
+
+        const applyPomoDurations = () => {
+          clearInterval(pomoInterval); pomoInterval = null;
+          const focusMin = Math.max(1, Number(document.getElementById('pomoFocusInput').value) || 25);
+          const breakMin = Math.max(1, Number(document.getElementById('pomoBreakInput').value) || 5);
+          const targetCycles = Math.max(1, Number(document.getElementById('pomoTargetInput').value) || 4);
+          state.pomodoro.focusMin = focusMin; state.pomodoro.breakMin = breakMin; state.pomodoro.targetCycles = targetCycles;
+          const mins = state.pomodoro.phase === 'focus' ? focusMin : breakMin;
+          state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60;
+          save(); render();
+        };
+        ['pomoFocusInput', 'pomoBreakInput', 'pomoTargetInput'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('change', applyPomoDurations); });
+        const startBtn = document.getElementById('pomoStartBtn');
+        if (startBtn) startBtn.addEventListener('click', () => {
+          if (pomoInterval) return;
+          pomoInterval = setInterval(() => {
+            if (state.pomodoro.remainingSec > 0) {
+              state.pomodoro.remainingSec -= 1;
+              const disp = document.getElementById('pomoDisplay');
+              if (disp) disp.textContent = formatMMSS(state.pomodoro.remainingSec);
+            } else {
+              clearInterval(pomoInterval); pomoInterval = null; playChime();
+              if (state.pomodoro.phase === 'focus') { state.pomodoro.completedCycles += 1; state.pomodoro.phase = 'break'; state.pomodoro.durationSec = state.pomodoro.breakMin * 60; state.pomodoro.remainingSec = state.pomodoro.breakMin * 60; }
+              else { state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; }
+              save(); render();
+            }
+          }, 1000);
+        });
+        const pauseBtn = document.getElementById('pomoPauseBtn');
+        if (pauseBtn) pauseBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; save(); });
+        const resetBtn = document.getElementById('pomoResetBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = 'focus'; state.pomodoro.durationSec = state.pomodoro.focusMin * 60; state.pomodoro.remainingSec = state.pomodoro.focusMin * 60; save(); render(); });
+        const switchBtn = document.getElementById('pomoSwitchBtn');
+        if (switchBtn) switchBtn.addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state.pomodoro.phase = state.pomodoro.phase === 'focus' ? 'break' : 'focus'; const mins = state.pomodoro.phase === 'focus' ? state.pomodoro.focusMin : state.pomodoro.breakMin; state.pomodoro.durationSec = mins * 60; state.pomodoro.remainingSec = mins * 60; save(); render(); });
+
+        const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
+        if (monthlyBudgetInput) monthlyBudgetInput.addEventListener('change', (e) => { state.budget.monthlyBudget = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+        const savedAmountInput = document.getElementById('savedAmountInput');
+        if (savedAmountInput) savedAmountInput.addEventListener('change', (e) => { state.budget.savedAmount = Math.max(0, Number(e.target.value) || 0); save(); render(); });
+        const addExpenseForm = document.getElementById('addExpenseForm');
+        if (addExpenseForm) addExpenseForm.addEventListener('submit', (e) => { e.preventDefault(); const label = document.getElementById('expLabel').value.trim(); const amount = Number(document.getElementById('expAmount').value); const cadence = document.getElementById('expCadence').value; if (!label || isNaN(amount) || amount <= 0) return; state.budget.expenses.unshift({ id: uid(), label, amount, cadence }); save(); render(); });
+      };
+
+      const bindGlobalEvents = () => {
+        document.getElementById('mainNav').addEventListener('click', (e) => { const btn = e.target.closest('.nav-tab'); if (!btn) return; state.activeTab = btn.dataset.tab; save(); render(); });
+        document.getElementById('newQuoteBtn').addEventListener('click', () => { state.quoteIndex = (state.quoteIndex + 1) % MARVEL_QUOTES.length; save(); renderHeaderQuote(); });
+        document.getElementById('exportJsonBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `aura-studio-${getLocalDayKey()}.json`; a.click(); URL.revokeObjectURL(url); toast('Export JSON téléchargé.'); });
+        document.getElementById('resetDemoBtn').addEventListener('click', () => { clearInterval(pomoInterval); pomoInterval = null; state = createDefaultState(); save(); renderHeaderQuote(); render(); toast('Démo réinitialisée !'); });
+
+        const main = document.getElementById('appMain');
+        main.addEventListener('submit', (e) => {
+          const form = e.target.closest('form[data-action="add-week-task"]');
+          if (!form) return;
+          e.preventDefault();
+          const day = form.dataset.day;
+          const text = (form.querySelector('input') || {}).value || '';
+          if (!text.trim() || !state.weeklyTodo.days[day]) return;
+          state.weeklyTodo.days[day].push({ id: uid(), text: text.trim(), done: false });
+          save(); render();
+        });
+
+        main.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-action]');
+          if (!el) return;
+          const act = el.dataset.action, id = el.dataset.id;
+
+          if (act === 'go-calendar-tab') { state.activeTab = 'uni'; save(); render(); }
+          else if (act === 'cal-view') { state.calendar.view = el.dataset.view; save(); render(); }
+          else if (act === 'cal-today') { state.calendar.anchorDate = getLocalDayKey(); save(); render(); }
+          else if (act === 'cal-pick-day') { state.calendar.anchorDate = el.dataset.date; state.calendar.view = 'day'; save(); render(); }
+          else if (act === 'cal-prev' || act === 'cal-next') {
+            const delta = act === 'cal-next' ? 1 : -1;
+            const d = new Date(state.calendar.anchorDate + 'T12:00:00');
+            if (state.calendar.view === 'month') d.setMonth(d.getMonth() + delta);
+            else if (state.calendar.view === 'week') d.setDate(d.getDate() + 7 * delta);
+            else d.setDate(d.getDate() + delta);
+            state.calendar.anchorDate = getLocalDayKey(d); save(); render();
+          } else if (act === 'insert-block-before' || act === 'insert-block-after') { insertScheduleBlock(el.dataset.date, parseInt(el.dataset.idx, 10), false); }
+          else if (act === 'toggle-event-lock') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.locked = !ev.locked; save(); render(); } }
+          else if (act === 'del-event') { state.calendar.events = state.calendar.events.filter((x) => x.id !== id); save(); render(); }
+          else if (act === 'select-subject') { state.selectedSubjectId = id; save(); render(); }
+          else if (act === 'del-subject') { state.gradeSubjects = state.gradeSubjects.filter((s) => s.id !== id); state.selectedSubjectId = (state.gradeSubjects[0] || {}).id || ''; save(); render(); }
+          else if (act === 'del-assess') { const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (subj) { subj.assessments = subj.assessments.filter((a) => a.id !== id); save(); render(); } }
+          else if (act === 'del-deadline') { state.deadlines = state.deadlines.filter((d) => d.id !== id); save(); render(); }
+          else if (act === 'del-study') { state.studyPlan = state.studyPlan.filter((s) => s.id !== id); save(); render(); }
+          else if (act === 'del-expense') { state.budget.expenses = state.budget.expenses.filter((x) => x.id !== id); save(); render(); }
+          else if (act === 'toggle-prayer') { const p = state.religion.prayers.find((x) => x.id === id); if (p) { p.done = !p.done; save(); render(); } }
+          else if (act === 'reset-religion-now') { archiveAndResetReligion(state, true); save(); render(); }
+          else if (act === 'toggle-religion-history') { state.religion.showHistory = !state.religion.showHistory; save(); render(); }
+          else if (act === 'del-rel-custom') { state.religion.custom = state.religion.custom.filter((x) => x.id !== id); save(); render(); }
+          else if (act === 'toggle-week-task') { const t = (state.weeklyTodo.days[el.dataset.day] || []).find((x) => x.id === id); if (t) { t.done = el.checked; save(); render(); } }
+          else if (act === 'del-week-task') { state.weeklyTodo.days[el.dataset.day] = (state.weeklyTodo.days[el.dataset.day] || []).filter((x) => x.id !== id); save(); render(); }
+          else if (act === 'toggle-week-history') { state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory; save(); render(); }
+          else if (act === 'archive-week-now') {
+            const hasTasks = WEEK_DAYS.some((d) => (state.weeklyTodo.days[d] || []).length > 0);
+            if (!hasTasks) { toast('Aucune tâche à archiver.'); return; }
+            state.weeklyTodo.history = [{ id: uid(), weekKey: state.weeklyTodo.weekKey, archivedAt: new Date().toLocaleDateString('fr-BE'), days: JSON.parse(JSON.stringify(state.weeklyTodo.days)) }, ...(state.weeklyTodo.history || [])].slice(0, 16);
+            state.weeklyTodo.days = createEmptyWeekDays(); save(); render(); toast('Semaine archivée !');
+          } else if (act === 'del-habit') { state.habits = state.habits.filter((h) => h.id !== id); save(); render(); }
+        });
+
+        main.addEventListener('change', (e) => {
+          const el = e.target, act = el.dataset.action, id = el.dataset.id;
+          if (!act) return;
+          if (act === 'toggle-habit') { const h = state.habits.find((x) => x.id === id); if (h) { h.days[parseInt(el.dataset.day, 10)] = el.checked; save(); render(); } }
+          else if (act === 'toggle-rel-custom') { const x = state.religion.custom.find((i) => i.id === id); if (x) { x.done = el.checked; save(); } }
+          else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); render(); } }
+          else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); render(); } }
+          else if (act === 'edit-subject-credits') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.credits = Math.max(0, Number(el.value) || 0); save(); render(); } }
+          else if (act === 'edit-assess') {
+            const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
+            const a = subj && subj.assessments.find((x) => x.id === id);
+            if (a) { const f = el.dataset.field; a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value); save(); render(); }
+          }
+        });
+
+        main.addEventListener('input', (e) => {
+          const el = e.target, act = el.dataset.action, id = el.dataset.id;
+          if (act === 'edit-event-time') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.time = el.value; save(); } }
+          else if (act === 'edit-event-title') { const ev = state.calendar.events.find((x) => x.id === id); if (ev) { ev.title = el.value; save(); } }
+          else if (act === 'edit-subject-name') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.name = el.value; save(); } }
+        });
+      };
+
+      const init = () => {
+        try {
+          renderHeaderQuote(); updateClock(); setInterval(updateClock, 1000);
+          fetchTemp(); bindGlobalEvents(); render();
+        } catch (err) {}
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
