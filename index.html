@@ -210,7 +210,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v17_cacao_ects';
+      const STORAGE_KEY = 'aura_studio_v18_cacao_labos';
       const PASS_GRADE = 10;
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -253,13 +253,20 @@
 
       const safeGet = () => {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY)
-            || window.localStorage.getItem('aura_studio_v16_cacao_polka')
-            || window.localStorage.getItem('aura_studio_v15_polka_rose')
-            || window.localStorage.getItem('aura_studio_v14_dot_rose')
-            || window.localStorage.getItem('aura_studio_v13_dot_rose')
-            || window.localStorage.getItem('aura_studio_v12_gold');
-          return raw ? JSON.parse(raw) : null;
+          const keys = [
+            STORAGE_KEY,
+            'aura_studio_v17_cacao_ects',
+            'aura_studio_v16_cacao_polka',
+            'aura_studio_v15_polka_rose',
+            'aura_studio_v14_dot_rose',
+            'aura_studio_v13_dot_rose',
+            'aura_studio_v12_gold'
+          ];
+          for (const k of keys) {
+            const raw = window.localStorage.getItem(k);
+            if (raw) return JSON.parse(raw);
+          }
+          return null;
         } catch (e) { return null; }
       };
 
@@ -366,13 +373,27 @@
           ]
         },
         gradeSubjects: [
-          { id: 'chim-gen', name: 'Chimie générale', credits: 6, assessments: [{ id: 'a1', label: 'Interro 1', score: 14, max: 20, weight: 30, overrideGrade: '' }] },
-          { id: 'math-1', name: 'Mathématiques 1', credits: 5, assessments: [] },
-          { id: 'bio-mol', name: 'Biologie moléculaire', credits: 5, assessments: [] },
-          { id: 'phys-1', name: 'Physique générale', credits: 5, assessments: [] },
-          { id: 'chim-org', name: 'Chimie organique', credits: 4, assessments: [] },
-          { id: 'info-sci', name: 'Outils numériques', credits: 3, assessments: [] },
-          { id: 'anglais', name: 'Anglais scientifique', credits: 2, assessments: [] }
+          {
+            id: 'chim-gen',
+            name: 'Chimie générale',
+            credits: 6,
+            absorptiveFail: false,
+            useLabsIn25: true,
+            labs: [
+              { id: 'l1', label: 'Labo 1 — Spectro', score: 14, max: 20 },
+              { id: 'l2', label: 'Labo 2 — Titrage', score: 12, max: 20 }
+            ],
+            assessments: [
+              { id: 'a1', label: 'Théorie Q1 (janvier)', score: 13, max: 20, weight: 37.5, overrideGrade: '' },
+              { id: 'a2', label: 'Examen écrit Q2 (mai)', score: 12, max: 20, weight: 37.5, overrideGrade: '' }
+            ]
+          },
+          { id: 'math-1', name: 'Mathématiques 1', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
+          { id: 'bio-mol', name: 'Biologie moléculaire', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
+          { id: 'phys-1', name: 'Physique générale', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
+          { id: 'chim-org', name: 'Chimie organique', credits: 4, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
+          { id: 'info-sci', name: 'Outils numériques', credits: 3, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
+          { id: 'anglais', name: 'Anglais scientifique', credits: 2, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] }
         ],
         selectedSubjectId: 'chim-gen',
         deadlines: [{ id: 'd1', text: 'Rapport TP1 Chimie générale', due: '2026-12-30', done: false }],
@@ -430,6 +451,12 @@
         if (!s.calendar || typeof s.calendar !== 'object') s.calendar = def.calendar;
         if (!Array.isArray(s.calendar.events)) s.calendar.events = [];
         if (!Array.isArray(s.gradeSubjects)) s.gradeSubjects = def.gradeSubjects;
+        s.gradeSubjects.forEach((subj) => {
+          if (!Array.isArray(subj.labs)) subj.labs = [];
+          if (!Array.isArray(subj.assessments)) subj.assessments = [];
+          if (typeof subj.absorptiveFail !== 'boolean') subj.absorptiveFail = false;
+          if (typeof subj.useLabsIn25 !== 'boolean') subj.useLabsIn25 = false;
+        });
         if (!Array.isArray(s.deadlines)) s.deadlines = [];
         if (!Array.isArray(s.studyPlan)) s.studyPlan = [];
         if (!s.pomodoro || typeof s.pomodoro !== 'object') s.pomodoro = def.pomodoro;
@@ -494,10 +521,25 @@
         toast('Créneau ajouté.');
       };
 
+      const computeLabAverage20 = (subj) => {
+        const labs = subj.labs || [];
+        if (labs.length === 0) return null;
+        let sum = 0;
+        labs.forEach((l) => {
+          const max = Number(l.max) > 0 ? Number(l.max) : 20;
+          const score = Number(l.score) || 0;
+          sum += (score / max) * 20;
+        });
+        return sum / labs.length;
+      };
+
       const computeSubjectGrade = (subj) => {
         const list = subj.assessments || [];
-        if (list.length === 0) return null;
-        let weightedSum = 0, totalWeight = 0;
+        const labAvg = computeLabAverage20(subj);
+        const includeLabs25 = !!subj.useLabsIn25 && labAvg !== null;
+
+        let weightedSum = 0;
+        let totalWeight = 0;
         list.forEach((a) => {
           const max = Number(a.max) || 20;
           const score = Number(a.score) || 0;
@@ -507,38 +549,33 @@
           weightedSum += grade * w;
           totalWeight += w;
         });
-        return totalWeight > 0 ? weightedSum / totalWeight : null;
+
+        if (includeLabs25) {
+          if (totalWeight === 0) return labAvg;
+          const theoryAvg = weightedSum / totalWeight;
+          return theoryAvg * 0.75 + labAvg * 0.25;
+        }
+
+        if (totalWeight === 0) return labAvg;
+        return weightedSum / totalWeight;
       };
 
       const getSubjectStatus = (subj) => {
         const grade = computeSubjectGrade(subj);
         const credits = Math.max(0, Number(subj.credits) || 0);
-        if (grade === null) return { status: 'pending', label: 'En attente', validatedCredits: 0, grade: null, credits };
+        if (grade === null) return { status: 'pending', label: 'En attente', validatedCredits: 0, grade: null, credits, absorptive: !!subj.absorptiveFail };
+        if (subj.absorptiveFail) {
+          return { status: 'failed', label: 'Absorbante (<6/20)', validatedCredits: 0, grade, credits, absorptive: true };
+        }
         const passed = grade >= PASS_GRADE;
         return {
           status: passed ? 'passed' : 'failed',
           label: passed ? 'Validé ✓' : 'À rattraper',
           validatedCredits: passed ? credits : 0,
           grade,
-          credits
+          credits,
+          absorptive: false
         };
-      };
-
-      const computeNeededScoreForPass = (subj) => {
-        const list = subj.assessments || [];
-        const totalWeight = list.reduce((sum, a) => sum + (Number(a.weight) > 0 ? Number(a.weight) : 1), 0);
-        if (totalWeight >= 100) return null;
-        const currentWeighted = list.reduce((sum, a) => {
-          const max = Number(a.max) || 20;
-          const score = Number(a.score) || 0;
-          const computed20 = (score / max) * 20;
-          const grade = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade))) ? Number(a.overrideGrade) : computed20;
-          const w = Number(a.weight) > 0 ? Number(a.weight) : 1;
-          return sum + grade * w;
-        }, 0);
-        const remainingWeight = 100 - totalWeight;
-        const needed = (PASS_GRADE * 100 - currentWeighted) / remainingWeight;
-        return { needed, remainingWeight };
       };
 
       const renderWeeklyTodoSection = () => {
@@ -740,7 +777,21 @@
         const ectsPct = totalCredits > 0 ? Math.round((validatedCredits / totalCredits) * 100) : 0;
 
         const activeStatus = activeSubj ? getSubjectStatus(activeSubj) : null;
-        const neededInfo = activeSubj && activeStatus && activeStatus.status === 'failed' ? computeNeededScoreForPass(activeSubj) : null;
+        const labAvg = activeSubj ? computeLabAverage20(activeSubj) : null;
+        const hasTheoryAssessments = activeSubj && (activeSubj.assessments || []).length > 0;
+        const theoryAvg = activeSubj && hasTheoryAssessments
+          ? (() => {
+              let ws = 0, tw = 0;
+              activeSubj.assessments.forEach((a) => {
+                const max = Number(a.max) || 20;
+                const score = Number(a.score) || 0;
+                const g = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade))) ? Number(a.overrideGrade) : (score / max) * 20;
+                const w = Number(a.weight) > 0 ? Number(a.weight) : 1;
+                ws += g * w; tw += w;
+              });
+              return tw > 0 ? ws / tw : null;
+            })()
+          : null;
 
         const subjectChips = subjects.map((s) => {
           const st = getSubjectStatus(s);
@@ -755,8 +806,8 @@
             <section class="cocoa-card rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 class="text-lg font-bold text-espresso">Points, notes &amp; validation automatique ECTS</h2>
-                  <p class="text-xs text-taupe">Règle auto : note ≥ 10/20 = crédits validés · ${passedCount} validée(s), ${failedCount} à rattraper sur ${subjects.length} matière(s).</p>
+                  <h2 class="text-lg font-bold text-espresso">Points, labos &amp; validation automatique ECTS</h2>
+                  <p class="text-xs text-taupe">Règle auto : note ≥ 10/20 (sans absorbante) = crédits validés · ${passedCount} validée(s), ${failedCount} à rattraper sur ${subjects.length} matière(s).</p>
                 </div>
                 <form id="addSubjectForm" class="flex flex-wrap gap-2">
                   <input id="newSubjectName" type="text" placeholder="Nouvelle matière..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required />
@@ -786,12 +837,16 @@
               <div class="flex flex-wrap gap-2">${subjectChips}</div>
 
               ${!activeSubj ? '' : `
-                <div class="p-4 rounded-2xl bg-cream border border-sand space-y-4">
+                <div class="p-4 rounded-2xl bg-cream border border-sand space-y-5">
                   <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
                       <input type="text" value="${escapeHtml(activeSubj.name)}" data-action="edit-subject-name" data-id="${activeSubj.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-bold" />
                       <label class="text-xs font-semibold text-taupe flex items-center gap-1.5">ECTS :
                         <input type="number" min="0" max="60" value="${Number(activeSubj.credits || 0)}" data-action="edit-subject-credits" data-id="${activeSubj.id}" class="studio-input w-16 rounded-xl px-2 py-1 text-sm font-bold" />
+                      </label>
+                      <label class="text-xs font-semibold text-taupe flex items-center gap-1.5 cursor-pointer bg-travertine px-2.5 py-1.5 rounded-xl border border-sand">
+                        <input type="checkbox" ${activeSubj.absorptiveFail ? 'checked' : ''} data-action="toggle-absorptive" data-id="${activeSubj.id}" class="w-4 h-4" />
+                        <span>Note absorbante (&lt;6/20)</span>
                       </label>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -801,35 +856,71 @@
                     </div>
                   </div>
 
-                  ${neededInfo ? `
-                    <div class="p-3 rounded-xl bg-travertine border border-sand text-xs text-espresso">
-                      ${neededInfo.needed <= 20
-                        ? `Pour atteindre <strong>10/20</strong> sur les <strong>${neededInfo.remainingWeight}%</strong> restants, il te faut au moins <strong>${Math.max(0, neededInfo.needed).toFixed(2)} / 20</strong>.`
-                        : `Même avec <strong>20/20</strong> sur les <strong>${neededInfo.remainingWeight}%</strong> restants, la moyenne reste sous 10/20 (repêchage / rattrapage à prévoir).`}
+                  <!-- Bloc Labos multiples -> 25% pratique -->
+                  <div class="rose-alt-card rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 class="text-sm font-bold text-[#63504D]">Mes labos / TP (moyenne auto → 25 % pratique)</h3>
+                        <p class="text-xs text-[#7D6662]">
+                          Moyenne des labos : <strong>${labAvg !== null ? labAvg.toFixed(2) + ' / 20' : '—'}</strong>
+                          ${theoryAvg !== null && activeSubj.useLabsIn25 && labAvg !== null ? ` · Théorie : <strong>${theoryAvg.toFixed(2)}/20</strong> (75%) + Labos : <strong>${labAvg.toFixed(2)}/20</strong> (25%)` : ''}
+                        </p>
+                      </div>
+                      <label class="flex items-center gap-2 text-xs font-bold text-[#63504D] cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#63504D]/30">
+                        <input type="checkbox" ${activeSubj.useLabsIn25 ? 'checked' : ''} data-action="toggle-labs-25" data-id="${activeSubj.id}" class="w-4 h-4" />
+                        <span>Intégrer dans les 25 % pratique</span>
+                      </label>
                     </div>
-                  ` : ''}
 
-                  <div class="space-y-2">
-                    ${(activeSubj.assessments || []).length === 0
-                      ? `<p class="text-xs text-taupe italic">Aucune évaluation encore. Ajoute une interro, un TP ou un examen ci-dessous.</p>`
-                      : activeSubj.assessments.map((a) => `
-                          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-travertine border border-sand text-xs">
-                            <input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
-                            <label class="flex items-center gap-1"><span class="text-taupe">Pts</span><input type="number" step="0.25" value="${a.score}" data-action="edit-assess" data-field="score" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                            <label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                            <label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                            <div class="flex items-center gap-1"><input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Note/20" /><button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-gold px-1">✕</button></div>
-                          </div>
-                        `).join('')}
+                    <div class="space-y-2">
+                      ${(activeSubj.labs || []).length === 0
+                        ? `<p class="text-xs text-[#7D6662] italic">Aucun labo ajouté. Ajoute tes TP/labos ci-dessous pour calculer leur moyenne.</p>`
+                        : activeSubj.labs.map((l) => `
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center p-2 rounded-xl bg-white border border-[#63504D]/25 text-xs">
+                              <input type="text" value="${escapeHtml(l.label)}" data-action="edit-lab" data-field="label" data-id="${l.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
+                              <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>Note</span><input type="number" step="0.25" value="${l.score}" data-action="edit-lab" data-field="score" data-id="${l.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                              <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>/</span><input type="number" step="0.5" value="${l.max}" data-action="edit-lab" data-field="max" data-id="${l.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                              <div class="flex items-center justify-between px-1">
+                                <span class="font-bold text-[#C94B86]">${(((Number(l.score) || 0) / (Number(l.max) || 20)) * 20).toFixed(1)}/20</span>
+                                <button type="button" data-action="del-lab" data-id="${l.id}" class="text-[#7D6662] hover:text-[#C94B86] font-bold">✕</button>
+                              </div>
+                            </div>
+                          `).join('')}
+                    </div>
+
+                    <form id="addLabForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      <input id="labLabel" type="text" placeholder="Ex: Labo 3 — Calorimétrie" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
+                      <input id="labScore" type="number" step="0.25" placeholder="Note" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="labMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Labo</button>
+                    </form>
                   </div>
 
-                  <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                    <input id="assessLabel" type="text" placeholder="Ex: Examen final" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
-                    <input id="assessScore" type="number" step="0.25" placeholder="Points" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                    <input id="assessMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                    <input id="assessWeight" type="number" min="1" max="100" value="100" placeholder="Poids %" class="studio-input rounded-xl px-3 py-2 text-sm" />
-                    <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Évaluation</button>
-                  </form>
+                  <!-- Bloc Évaluations / Théorie -->
+                  <div class="space-y-2.5">
+                    <div class="text-xs font-bold text-taupe uppercase">Évaluations / Examens (théorie &amp; autres)</div>
+                    <div class="space-y-2">
+                      ${(activeSubj.assessments || []).length === 0
+                        ? `<p class="text-xs text-taupe italic">Aucune évaluation encore.</p>`
+                        : activeSubj.assessments.map((a) => `
+                            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-travertine border border-sand text-xs">
+                              <input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
+                              <label class="flex items-center gap-1"><span class="text-taupe">Pts</span><input type="number" step="0.25" value="${a.score}" data-action="edit-assess" data-field="score" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                              <label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                              <label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                              <div class="flex items-center gap-1"><input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Note/20" /><button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-gold px-1">✕</button></div>
+                            </div>
+                          `).join('')}
+                    </div>
+
+                    <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                      <input id="assessLabel" type="text" placeholder="Ex: Examen final" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessScore" type="number" step="0.25" placeholder="Points" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessWeight" type="number" min="1" max="100" value="100" placeholder="Poids %" class="studio-input rounded-xl px-3 py-2 text-sm" />
+                      <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Évaluation</button>
+                    </form>
+                  </div>
                 </div>
               `}
             </section>
@@ -928,7 +1019,30 @@
         });
 
         const addSubjectForm = document.getElementById('addSubjectForm');
-        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => { e.preventDefault(); const name = document.getElementById('newSubjectName').value.trim(); const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0); if (!name) return; const id = uid(); state.gradeSubjects.push({ id, name, credits, assessments: [] }); state.selectedSubjectId = id; save(); render(); });
+        if (addSubjectForm) addSubjectForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('newSubjectName').value.trim();
+          const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0);
+          if (!name) return;
+          const id = uid();
+          state.gradeSubjects.push({ id, name, credits, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] });
+          state.selectedSubjectId = id;
+          save(); render();
+        });
+
+        const addLabForm = document.getElementById('addLabForm');
+        if (addLabForm) addLabForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
+          if (!subj) return;
+          const label = document.getElementById('labLabel').value.trim();
+          const score = Number(document.getElementById('labScore').value);
+          const max = Math.max(1, Number(document.getElementById('labMax').value) || 20);
+          if (!label || isNaN(score)) return;
+          subj.labs.push({ id: uid(), label, score, max });
+          save(); render();
+        });
+
         const addAssessmentForm = document.getElementById('addAssessmentForm');
         if (addAssessmentForm) addAssessmentForm.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -1045,6 +1159,7 @@
           else if (act === 'del-event') { state.calendar.events = state.calendar.events.filter((x) => x.id !== id); save(); render(); }
           else if (act === 'select-subject') { state.selectedSubjectId = id; save(); render(); }
           else if (act === 'del-subject') { state.gradeSubjects = state.gradeSubjects.filter((s) => s.id !== id); state.selectedSubjectId = (state.gradeSubjects[0] || {}).id || ''; save(); render(); }
+          else if (act === 'del-lab') { const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (subj) { subj.labs = subj.labs.filter((l) => l.id !== id); save(); render(); } }
           else if (act === 'del-assess') { const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId); if (subj) { subj.assessments = subj.assessments.filter((a) => a.id !== id); save(); render(); } }
           else if (act === 'del-deadline') { state.deadlines = state.deadlines.filter((d) => d.id !== id); save(); render(); }
           else if (act === 'del-study') { state.studyPlan = state.studyPlan.filter((s) => s.id !== id); save(); render(); }
@@ -1073,7 +1188,13 @@
           else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); } }
           else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); } }
           else if (act === 'edit-subject-credits') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.credits = Math.max(0, Number(el.value) || 0); save(); render(); } }
-          else if (act === 'edit-assess') {
+          else if (act === 'toggle-absorptive') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.absorptiveFail = el.checked; save(); render(); } }
+          else if (act === 'toggle-labs-25') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.useLabsIn25 = el.checked; save(); render(); } }
+          else if (act === 'edit-lab') {
+            const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
+            const l = subj && subj.labs.find((x) => x.id === id);
+            if (l) { const f = el.dataset.field; l[f] = f === 'label' ? el.value : Number(el.value); save(); render(); }
+          } else if (act === 'edit-assess') {
             const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
             const a = subj && subj.assessments.find((x) => x.id === id);
             if (a) { const f = el.dataset.field; a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value); save(); render(); }
