@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Aura Studio" />
-  <meta name="theme-color" content="#B88E28" />
-  <title>Aura Studio — Mosaïque Italienne</title>
+  <meta name="theme-color" content="#D9488F" />
+  <title>Aura Studio — Dot & Rose</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,15 +17,15 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            travertine: '#F7F2E9',
-            cream: '#EFE8DC',
-            sand: '#E6DCCE',
-            espresso: '#2B2620',
-            taupe: '#7A6B5D',
-            brand: '#B88E28',
-            'brand-dark': '#9E781E',
-            'brand-soft': '#F6EFDB',
-            gold: '#B88E28'
+            travertine: '#FFF7FA',
+            cream: '#FDEBF2',
+            sand: '#F5C6DA',
+            espresso: '#B83272',
+            taupe: '#C96B99',
+            brand: '#D9488F',
+            'brand-dark': '#A62B67',
+            'brand-soft': '#FFF0F6',
+            gold: '#D9488F'
           }
         }
       }
@@ -33,65 +33,112 @@
   </script>
   <style>
     :root {
-      --bg-base: #F7F2E9;
-      --border-sand: #E6DCCE;
-      --brand: #B88E28;
-      --brand-hover: #9E781E;
-      --brand-soft: #F6EFDB;
-      --gold: #B88E28;
-      --espresso: #2B2620;
+      --bg-base: #FFFFFF;
+      --border-sand: #F5C6DA;
+      --brand: #D9488F;
+      --brand-hover: #A62B67;
+      --brand-soft: #FFF0F6;
+      --gold: #D9488F;
+      --espresso: #B83272;
     }
 
-    body {
+    html, body {
       font-family: 'Inter', system-ui, sans-serif;
-      background-color: #F7F2E9;
-      color: var(--espresso);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23E6DCCE'/%3E%3Cg stroke='%23E6DCCE' stroke-width='2'%3E%3Crect x='1' y='1' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='25' y='1' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='49' y='1' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='73' y='1' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='1' y='25' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='25' y='25' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='49' y='25' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='73' y='25' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='1' y='49' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='25' y='49' width='22' height='22' rx='2' fill='%23F3ECE0'/%3E%3Crect x='49' y='49' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3Crect x='73' y='49' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='1' y='73' width='22' height='22' rx='2' fill='%23F7F2E9'/%3E%3Crect x='25' y='73' width='22' height='22' rx='2' fill='%23EFE8DC'/%3E%3Crect x='49' y='73' width='22' height='22' rx='2' fill='%23F6EFDB'/%3E%3Crect x='73' y='73' width='22' height='22' rx='2' fill='%23FFFFFF'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 96px 96px;
-      background-attachment: fixed;
+      background-color: #FFFFFF !important;
+      color: #B83272 !important;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.24) 1.2px, transparent 1.2px) !important;
+      background-size: 18px 18px !important;
+      background-attachment: fixed !important;
     }
 
-    .mosaic-bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-    .mosaic-card { background: #FFFFFF; border: 1px solid #E6DCCE; box-shadow: 0 8px 24px rgba(44, 36, 30, 0.05), 0 1px 2px rgba(44, 36, 30, 0.04); }
-    .mosaic-banner { background: #FFFFFF; border: 1px solid #E6DCCE; box-shadow: 0 10px 28px rgba(44, 36, 30, 0.06); position: relative; overflow: hidden; }
-    .mosaic-banner::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 7px; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='7' viewBox='0 0 64 7'%3E%3Crect width='64' height='7' fill='%23E6DCCE'/%3E%3Crect x='0' y='0' width='15' height='7' fill='%23B88E28'/%3E%3Crect x='16' y='0' width='15' height='7' fill='%23F7F2E9'/%3E%3Crect x='32' y='0' width='15' height='7' fill='%23D8BC73'/%3E%3Crect x='48' y='0' width='15' height='7' fill='%23FFFFFF'/%3E%3C/svg%3E");
+    .dot-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid #F5C6DA;
+      box-shadow: 0 8px 24px rgba(217, 72, 143, 0.06), 0 1px 2px rgba(217, 72, 143, 0.04);
+    }
+
+    .dot-banner {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid #F5C6DA;
+      box-shadow: 0 10px 28px rgba(217, 72, 143, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dot-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      pointer-events: none;
+      background-color: #FFF0F6;
+      background-image: radial-gradient(circle, #111111 1.6px, transparent 1.7px);
+      background-size: 12px 7px;
       background-repeat: repeat-x;
     }
 
-    .btn-primary { background-color: #B88E28; color: #FFFFFF; transition: background-color 0.2s ease, transform 0.12s ease; }
-    .btn-primary:hover { background-color: #9E781E; }
+    .btn-primary {
+      background-color: #D9488F;
+      color: #FFFFFF !important;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover { background-color: #A62B67; }
     .btn-primary:active { transform: scale(0.98); }
 
-    .btn-secondary { background-color: #F7F2E9; color: #2B2620; border: 1px solid #E6DCCE; transition: background-color 0.2s ease, border-color 0.2s ease; }
-    .btn-secondary:hover { background-color: #F6EFDB; border-color: #B88E28; }
+    .btn-secondary {
+      background-color: #FFF7FA;
+      color: #B83272 !important;
+      border: 1px solid #F5C6DA;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-secondary:hover { background-color: #FFF0F6; border-color: #D9488F; }
 
-    .prayer-pill { background-color: #F3EDE2; color: #2B2620; border: 1px solid #E6DCCE; transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.12s ease; }
-    .prayer-pill:hover { border-color: #B88E28; background-color: #F6EFDB; }
-    .prayer-pill.prayed { background-color: #B88E28; color: #FFFFFF; border-color: #9E781E; box-shadow: 0 4px 12px rgba(184, 142, 40, 0.28); }
+    .prayer-pill {
+      background-color: #FFF7FA;
+      color: #B83272;
+      border: 1px solid #F5C6DA;
+      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.12s ease;
+    }
+    .prayer-pill:hover { border-color: #D9488F; background-color: #FFF0F6; }
+    .prayer-pill.prayed {
+      background-color: #D9488F;
+      color: #FFFFFF !important;
+      border-color: #A62B67;
+      box-shadow: 0 4px 12px rgba(217, 72, 143, 0.28);
+    }
 
-    .studio-input { background-color: #F7F2E9; border: 1px solid #E6DCCE; color: #2B2620; }
-    .studio-input:focus { outline: none; background-color: #FFFFFF; border-color: #B88E28; box-shadow: 0 0 0 3px rgba(184, 142, 40, 0.16); }
+    .studio-input {
+      background-color: #FFF7FA;
+      border: 1px solid #F5C6DA;
+      color: #B83272 !important;
+    }
+    .studio-input::placeholder { color: #D48BB0; }
+    .studio-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #D9488F;
+      box-shadow: 0 0 0 3px rgba(217, 72, 143, 0.16);
+    }
 
-    input[type="checkbox"] { accent-color: #B88E28; }
+    input[type="checkbox"] { accent-color: #D9488F; }
   </style>
 </head>
-<body class="min-h-screen antialiased pb-24 sm:pb-24">
-  <div class="mosaic-bg-layer" aria-hidden="true"></div>
+<body class="min-h-screen antialiased pb-24">
   <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-    <header class="mosaic-banner rounded-3xl p-4 sm:p-6 pt-6 sm:pt-7">
+    <header class="dot-banner rounded-3xl p-4 sm:p-6 pt-6 sm:pt-7">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex items-center gap-2.5">
             <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-brand-soft border border-sand">
               <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <circle cx="16" cy="16" r="5" fill="#B88E28"/>
-                <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" stroke="#9E781E" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="16" cy="16" r="5" fill="#D9488F"/>
+                <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" stroke="#A62B67" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </span>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-espresso">Aura Studio</h1>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-soft border border-sand text-gold">Mosaïque Claire</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-soft border border-sand text-gold">Dot &amp; Rose</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <p id="dailyQuote" class="text-sm sm:text-base italic font-medium text-brand-dark">“I can do this all day.”</p>
@@ -134,7 +181,7 @@
     </footer>
   </div>
 
-  <nav id="mainNav" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-sand shadow-[0_-6px_24px_rgba(43,38,32,0.06)] px-2 py-2" aria-label="Navigation principale">
+  <nav id="mainNav" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-sand shadow-[0_-6px_24px_rgba(217,72,143,0.08)] px-2 py-2" aria-label="Navigation principale">
     <div class="max-w-3xl mx-auto flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar">
       <button type="button" data-tab="today" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Ma journée</button>
       <button type="button" data-tab="uni" class="nav-tab shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">Université</button>
@@ -147,7 +194,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v12_gold';
+      const STORAGE_KEY = 'aura_studio_v14_dot_rose';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -184,18 +231,14 @@
         return d;
       };
 
-      const getTodayWeekDayName = () => {
-        const idx = (new Date().getDay() + 6) % 7;
-        return WEEK_DAYS[idx] || 'Lundi';
-      };
-
-      const createEmptyWeekDays = () => ({
-        Lundi: [], Mardi: [], Mercredi: [], Jeudi: [], Vendredi: [], Samedi: [], Dimanche: []
-      });
+      const getTodayWeekDayName = () => WEEK_DAYS[(new Date().getDay() + 6) % 7] || 'Lundi';
+      const createEmptyWeekDays = () => ({ Lundi: [], Mardi: [], Mercredi: [], Jeudi: [], Vendredi: [], Samedi: [], Dimanche: [] });
 
       const safeGet = () => {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY)
+            || window.localStorage.getItem('aura_studio_v13_dot_rose')
+            || window.localStorage.getItem('aura_studio_v12_gold')
             || window.localStorage.getItem('aura_studio_v11_gold');
           return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
@@ -485,7 +528,7 @@
         `;
 
         return `
-          <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
+          <section class="dot-card rounded-3xl p-5 lg:col-span-3 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-bold text-espresso">To-do (planification semaine · affichage par jour)</h2>
@@ -497,7 +540,6 @@
                 <button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">${wt.showHistory ? 'Masquer archives' : `Archives (${wt.history.length})`}</button>
               </div>
             </div>
-
             <form data-action="add-week-task" class="flex flex-col sm:flex-row gap-2">
               <select name="day" class="studio-input rounded-xl px-3 py-2 text-sm font-semibold sm:w-40">
                 ${WEEK_DAYS.map((d) => `<option value="${d}" ${d === activeDay ? 'selected' : ''}>${d}</option>`).join('')}
@@ -505,9 +547,7 @@
               <input type="text" placeholder="Noter une tâche pour la semaine..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
               <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button>
             </form>
-
             <div class="flex flex-wrap gap-1.5">${dayTabs}</div>
-
             <div class="space-y-2">
               <div class="flex items-center justify-between text-xs text-taupe font-semibold px-1">
                 <span>Tâches du ${escapeHtml(activeDay)}</span>
@@ -538,13 +578,13 @@
 
         return `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <section class="mosaic-card rounded-3xl p-5 lg:col-span-2 space-y-4">
+            <section class="dot-card rounded-3xl p-5 lg:col-span-2 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Habit Tracker (Semaine)</h2><p class="text-xs text-taupe">Coche tes habitudes jour après jour.</p></div><span class="px-3 py-1 rounded-full bg-cream border border-sand text-sm font-bold text-brand">${pct}%</span></div>
               <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden"><div class="h-full bg-brand rounded-full transition-all" style="width:${pct}%"></div></div>
               <div class="overflow-x-auto"><table class="w-full min-w-[420px]"><thead><tr class="text-xs text-taupe"><th class="text-left pb-2 font-semibold">Habitude</th>${DAYS.map((d) => `<th class="pb-2 font-semibold text-center">${d}</th>`).join('')}<th class="pb-2"></th></tr></thead><tbody>${habitRows}</tbody></table></div>
               <form id="addHabitForm" class="flex gap-2"><input id="newHabitInput" type="text" placeholder="Nouvelle habitude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button></form>
             </section>
-            <section class="mosaic-card rounded-3xl p-5 space-y-4">
+            <section class="dot-card rounded-3xl p-5 space-y-4">
               <div class="flex items-start justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Religion</h2><p class="text-xs text-taupe">Reset auto chaque jour (${escapeHtml(state.religion.dayKey)}).</p></div><div class="flex gap-1.5"><button type="button" data-action="reset-religion-now" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">Reset</button><button type="button" data-action="toggle-religion-history" class="btn-secondary px-2.5 py-1 rounded-xl text-[11px] font-semibold">${state.religion.showHistory ? 'Fermer' : `Hist. (${state.religion.history.length})`}</button></div></div>
               <div class="grid grid-cols-1 gap-2">${prayerItems}</div>
               <div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Autres objectifs religieux</div><label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="quranToggle" type="checkbox" ${state.religion.quran ? 'checked' : ''} class="w-4 h-4" /> Lecture du Coran</label><label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer"><input id="relLearnToggle" type="checkbox" ${state.religion.learning ? 'checked' : ''} class="w-4 h-4" /> Apprentissage religieux</label></div>
@@ -553,7 +593,7 @@
               ${relHistoryHtml}
             </section>
             ${renderWeeklyTodoSection()}
-            <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
+            <section class="dot-card rounded-3xl p-5 lg:col-span-3 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">Blocs de temps du jour (Liste verticale)</h2><p class="text-xs text-taupe">Synchronisés avec ton calendrier de l’onglet Université.</p></div><button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button></div>
               <div class="space-y-2">${blockRows}</div>
               <form id="addBlockForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="blockTimeInput" type="text" placeholder="Ex: 19:00 – 20:00" class="studio-input rounded-xl px-3 py-2 text-sm" required /><input id="blockTitleInput" type="text" placeholder="Activité ou créneau perso" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter en fin de liste</button></form>
@@ -593,9 +633,9 @@
         }
 
         return `
-          <section class="mosaic-card rounded-3xl p-5 space-y-4">
+          <section class="dot-card rounded-3xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div><h2 class="text-lg font-bold text-espresso">Calendrier universitaire & horaire</h2><p class="text-xs text-taupe">Vue ${cal.view === 'week' ? 'Semaine' : cal.view === 'day' ? 'Jour' : 'Mois'} · Date active : ${escapeHtml(cal.anchorDate)}</p></div>
+              <div><h2 class="text-lg font-bold text-espresso">Calendrier universitaire &amp; horaire</h2><p class="text-xs text-taupe">Vue ${cal.view === 'week' ? 'Semaine' : cal.view === 'day' ? 'Jour' : 'Mois'} · Date active : ${escapeHtml(cal.anchorDate)}</p></div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-action="cal-prev" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold">←</button>
                 <button type="button" data-action="cal-today" class="btn-secondary px-2.5 py-1.5 rounded-xl text-xs font-semibold">Aujourd’hui</button>
@@ -637,9 +677,9 @@
         return `
           <div class="space-y-5">
             ${renderCalendarGrid()}
-            <section class="mosaic-card rounded-3xl p-5 space-y-4">
+            <section class="dot-card rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div><h2 class="text-lg font-bold text-espresso">Points, notes & crédits (ECTS)</h2><p class="text-xs text-taupe">Moyenne pondérée par crédits : <strong class="text-brand">${globalAvg} / 20</strong> (${totalCredits} ECTS)</p></div>
+                <div><h2 class="text-lg font-bold text-espresso">Points, notes &amp; crédits (ECTS)</h2><p class="text-xs text-taupe">Moyenne pondérée par crédits : <strong class="text-brand">${globalAvg} / 20</strong> (${totalCredits} ECTS)</p></div>
                 <form id="addSubjectForm" class="flex flex-wrap gap-2"><input id="newSubjectName" type="text" placeholder="Matière..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required /><input id="newSubjectCredits" type="number" min="1" max="30" value="5" class="studio-input w-20 rounded-xl px-2.5 py-1.5 text-sm" required /><button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Matière</button></form>
               </div>
               <div class="flex flex-wrap gap-2">${subjects.map((s) => { const g = computeSubjectGrade(s); return `<button type="button" data-action="select-subject" data-id="${s.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition ${activeSubj && s.id === activeSubj.id ? 'btn-primary' : 'btn-secondary'}">${escapeHtml(s.name)} <span class="opacity-80 text-xs">(${s.credits} ECTS${g !== null ? ' · ' + g.toFixed(1) : ''})</span></button>`; }).join('')}</div>
@@ -655,8 +695,8 @@
               `}
             </section>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Échéances & Devoirs</h3><div class="space-y-2">${state.deadlines.map((d) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${d.done ? 'checked' : ''} data-action="toggle-deadline" data-id="${d.id}" class="w-4 h-4" /><span class="${d.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(d.text)}</span></label><div class="flex items-center gap-2"><span class="text-xs text-gold font-semibold">${escapeHtml(d.due)}</span><button type="button" data-action="del-deadline" data-id="${d.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div><form id="addDeadlineForm" class="flex flex-col sm:flex-row gap-2"><input id="deadlineText" type="text" placeholder="Nouveau devoir..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="deadlineDate" type="date" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
-              <section class="mosaic-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Plan d’étude</h3><div class="space-y-2">${state.studyPlan.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${sp.done ? 'checked' : ''} data-action="toggle-study" data-id="${sp.id}" class="w-4 h-4" /><span class="${sp.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(sp.text)}</span></label><button type="button" data-action="del-study" data-id="${sp.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div><form id="addStudyForm" class="flex gap-2"><input id="studyText" type="text" placeholder="Objectif d’étude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
+              <section class="dot-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Échéances &amp; Devoirs</h3><div class="space-y-2">${state.deadlines.map((d) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${d.done ? 'checked' : ''} data-action="toggle-deadline" data-id="${d.id}" class="w-4 h-4" /><span class="${d.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(d.text)}</span></label><div class="flex items-center gap-2"><span class="text-xs text-gold font-semibold">${escapeHtml(d.due)}</span><button type="button" data-action="del-deadline" data-id="${d.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div><form id="addDeadlineForm" class="flex flex-col sm:flex-row gap-2"><input id="deadlineText" type="text" placeholder="Nouveau devoir..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><input id="deadlineDate" type="date" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
+              <section class="dot-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-bold text-espresso">Plan d’étude</h3><div class="space-y-2">${state.studyPlan.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-travertine border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${sp.done ? 'checked' : ''} data-action="toggle-study" data-id="${sp.id}" class="w-4 h-4" /><span class="${sp.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(sp.text)}</span></label><button type="button" data-action="del-study" data-id="${sp.id}" class="text-xs text-taupe hover:text-brand">✕</button></div>`).join('')}</div><form id="addStudyForm" class="flex gap-2"><input id="studyText" type="text" placeholder="Objectif d’étude..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></form></section>
             </div>
           </div>
         `;
@@ -668,7 +708,7 @@
         const p = state.pomodoro;
         const circ = 2 * Math.PI * 98;
         const offset = circ * (1 - (p.durationSec > 0 ? p.remainingSec / p.durationSec : 0));
-        return `<section class="mosaic-card rounded-3xl p-6 max-w-2xl mx-auto space-y-6 text-center"><div class="space-y-1"><h2 class="text-lg font-bold text-espresso">Pomodoro personnalisable</h2><p class="text-sm font-semibold text-brand">${p.completedCycles} / ${p.targetCycles} cycles terminés</p></div><div class="grid grid-cols-3 gap-2.5 text-left"><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Concentration (min)<input id="pomoFocusInput" type="number" min="1" max="180" value="${Number(p.focusMin || 25)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Pause (min)<input id="pomoBreakInput" type="number" min="1" max="90" value="${Number(p.breakMin || 5)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Objectif cycles<input id="pomoTargetInput" type="number" min="1" max="20" value="${Number(p.targetCycles || 4)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label></div><div class="relative w-60 h-60 mx-auto flex items-center justify-center"><svg class="w-full h-full -rotate-90" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="none" stroke="#EFE8DC" stroke-width="10" /><circle id="pomoRing" cx="110" cy="110" r="98" fill="none" stroke="#B88E28" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase text-gold">${p.phase === 'focus' ? 'Concentration' : 'Pause'}</span><span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(p.remainingSec)}</span></div></div><div class="flex flex-wrap justify-center gap-2"><button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button><button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button><button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button><button id="pomoSwitchBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">${p.phase === 'focus' ? 'Passer en pause' : 'Passer en focus'}</button></div></section>`;
+        return `<section class="dot-card rounded-3xl p-6 max-w-2xl mx-auto space-y-6 text-center"><div class="space-y-1"><h2 class="text-lg font-bold text-espresso">Pomodoro personnalisable</h2><p class="text-sm font-semibold text-brand">${p.completedCycles} / ${p.targetCycles} cycles terminés</p></div><div class="grid grid-cols-3 gap-2.5 text-left"><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Concentration (min)<input id="pomoFocusInput" type="number" min="1" max="180" value="${Number(p.focusMin || 25)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Pause (min)<input id="pomoBreakInput" type="number" min="1" max="90" value="${Number(p.breakMin || 5)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label><label class="p-3 rounded-2xl bg-travertine border border-sand text-xs font-semibold text-taupe">Objectif cycles<input id="pomoTargetInput" type="number" min="1" max="20" value="${Number(p.targetCycles || 4)}" class="studio-input mt-1 w-full rounded-xl px-2.5 py-1.5 text-sm font-bold text-espresso" /></label></div><div class="relative w-60 h-60 mx-auto flex items-center justify-center"><svg class="w-full h-full -rotate-90" viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" fill="none" stroke="#FDEBF2" stroke-width="10" /><circle id="pomoRing" cx="110" cy="110" r="98" fill="none" stroke="#D9488F" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" /></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase text-gold">${p.phase === 'focus' ? 'Concentration' : 'Pause'}</span><span id="pomoDisplay" class="text-4xl font-bold text-espresso tabular-nums">${formatMMSS(p.remainingSec)}</span></div></div><div class="flex flex-wrap justify-center gap-2"><button id="pomoStartBtn" type="button" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">Start</button><button id="pomoPauseBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Pause</button><button id="pomoResetBtn" type="button" class="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">Reset</button><button id="pomoSwitchBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold">${p.phase === 'focus' ? 'Passer en pause' : 'Passer en focus'}</button></div></section>`;
       };
 
       const renderBudget = () => {
@@ -682,7 +722,7 @@
           const items = b.expenses.filter((e) => (cadence === 'monthly' ? e.cadence === 'monthly' : e.cadence !== 'monthly'));
           return `<div class="p-4 rounded-2xl bg-travertine border border-sand space-y-2.5"><div class="flex items-center justify-between"><h4 class="text-sm font-bold text-espresso">${title}</h4><span class="text-xs font-bold text-brand">${items.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2)} €</span></div><div class="space-y-1.5">${items.length === 0 ? `<p class="text-xs text-taupe italic">Aucune dépense.</p>` : items.map((item) => `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-sand text-sm"><span class="truncate">${escapeHtml(item.label)}</span><div class="flex items-center gap-2 shrink-0"><strong class="text-espresso">${Number(item.amount).toFixed(2)} €</strong><button type="button" data-action="del-expense" data-id="${item.id}" class="text-xs text-taupe hover:text-brand">✕</button></div></div>`).join('')}</div></div>`;
         };
-        return `<div class="space-y-5"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Budget mensuel</div><input id="monthlyBudgetInput" type="number" step="0.01" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Dépenses totales</div><div class="text-2xl font-bold mt-2">-${totalSpent.toFixed(2)} €</div><div class="text-[11px] text-taupe">Mensuelles ${monthlyTotal.toFixed(0)} € · Ponctuelles ${onceTotal.toFixed(0)} €</div></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Économisé (saisi)</div><input id="savedAmountInput" type="number" step="0.01" value="${savedAmount}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" /></div><div class="mosaic-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Reste disponible</div><div class="text-2xl font-bold mt-2 ${remaining < 0 ? 'text-red-700' : 'text-gold'}">${remaining.toFixed(2)} €</div></div></div><section class="mosaic-card rounded-3xl p-5 space-y-4"><h3 class="text-base font-bold text-espresso">Ajouter une dépense</h3><form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2"><input id="expLabel" type="text" placeholder="Ex: Courses, Spotify..." class="studio-input sm:col-span-2 rounded-xl px-3 py-2 text-sm" required /><input id="expAmount" type="number" step="0.01" placeholder="Montant (€)" class="studio-input rounded-xl px-3 py-2 text-sm" required /><div class="flex gap-2"><select id="expCadence" class="studio-input flex-1 rounded-xl px-2.5 py-2 text-sm"><option value="monthly">Mensuelle</option><option value="once">Ponctuelle</option></select><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></div></form><div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderExpenseList('monthly', 'Dépenses mensuelles (récurrentes)')}${renderExpenseList('once', 'Dépenses ponctuelles (une fois)')}</div></section></div>`;
+        return `<div class="space-y-5"><div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="dot-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Budget mensuel</div><input id="monthlyBudgetInput" type="number" step="0.01" value="${monthlyBudget}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold mt-1" /></div><div class="dot-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Dépenses totales</div><div class="text-2xl font-bold mt-2">-${totalSpent.toFixed(2)} €</div><div class="text-[11px] text-taupe">Mensuelles ${monthlyTotal.toFixed(0)} € · Ponctuelles ${onceTotal.toFixed(0)} €</div></div><div class="dot-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Économisé (saisi)</div><input id="savedAmountInput" type="number" step="0.01" value="${savedAmount}" class="studio-input w-full rounded-xl px-2.5 py-1.5 text-lg font-bold text-gold mt-1" /></div><div class="dot-card rounded-3xl p-4"><div class="text-xs text-taupe font-semibold">Reste disponible</div><div class="text-2xl font-bold mt-2 ${remaining < 0 ? 'text-red-700' : 'text-gold'}">${remaining.toFixed(2)} €</div></div></div><section class="dot-card rounded-3xl p-5 space-y-4"><h3 class="text-base font-bold text-espresso">Ajouter une dépense</h3><form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2"><input id="expLabel" type="text" placeholder="Ex: Courses, Spotify..." class="studio-input sm:col-span-2 rounded-xl px-3 py-2 text-sm" required /><input id="expAmount" type="number" step="0.01" placeholder="Montant (€)" class="studio-input rounded-xl px-3 py-2 text-sm" required /><div class="flex gap-2"><select id="expCadence" class="studio-input flex-1 rounded-xl px-2.5 py-2 text-sm"><option value="monthly">Mensuelle</option><option value="once">Ponctuelle</option></select><button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">+</button></div></form><div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderExpenseList('monthly', 'Dépenses mensuelles (récurrentes)')}${renderExpenseList('once', 'Dépenses ponctuelles (une fois)')}</div></section></div>`;
       };
 
       const render = () => {
@@ -878,8 +918,8 @@
           if (!act) return;
           if (act === 'toggle-habit') { const h = state.habits.find((x) => x.id === id); if (h) { h.days[parseInt(el.dataset.day, 10)] = el.checked; save(); render(); } }
           else if (act === 'toggle-rel-custom') { const x = state.religion.custom.find((i) => i.id === id); if (x) { x.done = el.checked; save(); } }
-          else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); render(); } }
-          else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); render(); } }
+          else if (act === 'toggle-deadline') { const d = state.deadlines.find((x) => x.id === id); if (d) { d.done = el.checked; save(); } }
+          else if (act === 'toggle-study') { const s = state.studyPlan.find((x) => x.id === id); if (s) { s.done = el.checked; save(); } }
           else if (act === 'edit-subject-credits') { const s = state.gradeSubjects.find((x) => x.id === id); if (s) { s.credits = Math.max(0, Number(el.value) || 0); save(); render(); } }
           else if (act === 'edit-assess') {
             const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
