@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Aura Studio" />
   <meta name="theme-color" content="#63504D" />
-  <title>Aura Studio — Cacao &amp; Polka Rose</title>
+  <title>Aura Studio — Cacao &amp; Polka Rose (IRBI)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -154,7 +154,7 @@
               </svg>
             </span>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-espresso">Aura Studio</h1>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-soft border border-sand text-gold">Cacao &amp; Polka</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-soft border border-sand text-gold">Cacao &amp; Polka · IRBI</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <p id="dailyQuote" class="text-sm sm:text-base italic font-medium text-gold">“I can do this all day.”</p>
@@ -210,7 +210,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v18_cacao_labos';
+      const STORAGE_KEY = 'aura_studio_v19_irbi_preset';
       const PASS_GRADE = 10;
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -253,20 +253,8 @@
 
       const safeGet = () => {
         try {
-          const keys = [
-            STORAGE_KEY,
-            'aura_studio_v17_cacao_ects',
-            'aura_studio_v16_cacao_polka',
-            'aura_studio_v15_polka_rose',
-            'aura_studio_v14_dot_rose',
-            'aura_studio_v13_dot_rose',
-            'aura_studio_v12_gold'
-          ];
-          for (const k of keys) {
-            const raw = window.localStorage.getItem(k);
-            if (raw) return JSON.parse(raw);
-          }
-          return null;
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
       };
 
@@ -368,36 +356,114 @@
           events: [
             { id: 'ev1', dateKey: getLocalDayKey(), time: '08:30 – 10:30', title: 'Chimie générale (CM)', locked: true, source: 'manual' },
             { id: 'ev2', dateKey: getLocalDayKey(), time: '10:45 – 12:15', title: 'Créneau libre — Réviser Ch. 1', locked: false, source: 'manual' },
-            { id: 'ev3', dateKey: getLocalDayKey(), time: '14:00 – 16:00', title: 'TP Biologie moléculaire', locked: true, source: 'manual' },
+            { id: 'ev3', dateKey: getLocalDayKey(), time: '14:00 – 16:00', title: 'TP Chimie / IRBI', locked: true, source: 'manual' },
             { id: 'ev4', dateKey: getLocalDayKey(), time: '17:00 – 18:30', title: 'Exercices Mathématiques 1', locked: false, source: 'manual' }
           ]
         },
         gradeSubjects: [
           {
             id: 'chim-gen',
-            name: 'Chimie générale',
-            credits: 6,
+            name: 'Chimie générale (CHIM-F-101)',
+            credits: 0,
             absorptiveFail: false,
             useLabsIn25: true,
+            noteRule: 'Absorbante < 6/20 (Q1 ou Q2) · 75 % théorie + 25 % labos',
             labs: [
-              { id: 'l1', label: 'Labo 1 — Spectro', score: 14, max: 20 },
-              { id: 'l2', label: 'Labo 2 — Titrage', score: 12, max: 20 }
+              { id: 'l1', label: 'Labo 1', score: '', max: 20 },
+              { id: 'l2', label: 'Labo 2', score: '', max: 20 }
             ],
             assessments: [
-              { id: 'a1', label: 'Théorie Q1 (janvier)', score: 13, max: 20, weight: 37.5, overrideGrade: '' },
-              { id: 'a2', label: 'Examen écrit Q2 (mai)', score: 12, max: 20, weight: 37.5, overrideGrade: '' }
+              { id: 'a1', label: 'Théorie Q1 (janvier)', score: '', max: 20, weight: 37.5, overrideGrade: '' },
+              { id: 'a2', label: 'Examen écrit Q2 (mai)', score: '', max: 20, weight: 37.5, overrideGrade: '' }
             ]
           },
-          { id: 'math-1', name: 'Mathématiques 1', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
-          { id: 'bio-mol', name: 'Biologie moléculaire', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
-          { id: 'phys-1', name: 'Physique générale', credits: 5, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
-          { id: 'chim-org', name: 'Chimie organique', credits: 4, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
-          { id: 'info-sci', name: 'Outils numériques', credits: 3, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] },
-          { id: 'anglais', name: 'Anglais scientifique', credits: 2, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] }
+          {
+            id: 'bio-105',
+            name: 'Biologie (BIOL-F-105)',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: 'Absorbante < 7/20 (à vérifier IRBI) · 6 parties',
+            labs: [],
+            assessments: [
+              { id: 'b1', label: 'BMV Q1 (janvier)', score: '', max: 20, weight: 25, overrideGrade: '' },
+              { id: 'b2', label: 'BBO Q1 (janvier)', score: '', max: 20, weight: 20, overrideGrade: '' },
+              { id: 'b3', label: 'BMV Q2 (juin)', score: '', max: 20, weight: 25, overrideGrade: '' },
+              { id: 'b4', label: 'BBO Q2 (juin)', score: '', max: 20, weight: 15, overrideGrade: '' },
+              { id: 'b5', label: 'TP BMV', score: '', max: 20, weight: 10, overrideGrade: '' },
+              { id: 'b6', label: 'TP BBO', score: '', max: 20, weight: 5, overrideGrade: '' }
+            ]
+          },
+          {
+            id: 'chim-org',
+            name: 'Chimie organique (IRBI)',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: '100 % examen écrit (juin) · Oral facultatif août (7–9,5/20)',
+            labs: [],
+            assessments: [
+              { id: 'o1', label: 'Examen écrit (juin)', score: '', max: 20, weight: 100, overrideGrade: '' }
+            ]
+          },
+          {
+            id: 'math-1',
+            name: 'Mathématiques 1 (MATH-F-118)',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: '60 % Q1 (12/20) + 40 % Q2 (8/20)',
+            labs: [],
+            assessments: [
+              { id: 'm1a', label: 'Examen Q1 (janvier)', score: '', max: 20, weight: 60, overrideGrade: '' },
+              { id: 'm1b', label: 'Examen Q2 (juin)', score: '', max: 20, weight: 40, overrideGrade: '' }
+            ]
+          },
+          {
+            id: 'math-2',
+            name: 'Mathématiques 2',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: '100 % examen écrit intégré',
+            labs: [],
+            assessments: [
+              { id: 'm2a', label: 'Examen écrit', score: '', max: 20, weight: 100, overrideGrade: '' }
+            ]
+          },
+          {
+            id: 'phys-1',
+            name: 'Physique (PHYS-H101)',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: 'Absorbante < 8/20 sur PHYS-Q1/Q2 · 35/35/20/10',
+            labs: [],
+            assessments: [
+              { id: 'p1a', label: 'PHYS-Q1 (Mécanique)', score: '', max: 20, weight: 35, overrideGrade: '' },
+              { id: 'p1b', label: 'PHYS-Q2 (Thermo & Élec)', score: '', max: 20, weight: 35, overrideGrade: '' },
+              { id: 'p1c', label: 'CF (Léonard)', score: '', max: 20, weight: 20, overrideGrade: '' },
+              { id: 'p1d', label: 'LAB (3 interros)', score: '', max: 20, weight: 10, overrideGrade: '' }
+            ]
+          },
+          {
+            id: 'ing-dur',
+            name: 'Ingénierie durable (BING-F-1002)',
+            credits: 0,
+            absorptiveFail: false,
+            useLabsIn25: false,
+            noteRule: '12,5 % continue + 37,5 % QCM + 50 % questions ouvertes',
+            labs: [],
+            assessments: [
+              { id: 'id1', label: 'Éval. continue (5 TP)', score: '', max: 20, weight: 12.5, overrideGrade: '' },
+              { id: 'id2', label: 'Examen QCM (janvier)', score: '', max: 20, weight: 37.5, overrideGrade: '' },
+              { id: 'id3', label: 'Questions ouvertes (juin)', score: '', max: 20, weight: 50, overrideGrade: '' }
+            ]
+          }
         ],
         selectedSubjectId: 'chim-gen',
-        deadlines: [{ id: 'd1', text: 'Rapport TP1 Chimie générale', due: '2026-12-30', done: false }],
-        studyPlan: [{ id: 'sp1', text: 'Relire synthèse ADN sur Goodnotes', done: false }],
+        deadlines: [{ id: 'd1', text: 'Rapport TP Chimie générale', due: '2026-12-30', done: false }],
+        studyPlan: [{ id: 'sp1', text: 'Remplir mes notes de janvier dans Université', done: false }],
         pomodoro: { focusMin: 25, breakMin: 5, targetCycles: 4, completedCycles: 0, phase: 'focus', durationSec: 25 * 60, remainingSec: 25 * 60 },
         budget: {
           monthlyBudget: 650, savedAmount: 120,
@@ -521,43 +587,46 @@
         toast('Créneau ajouté.');
       };
 
+      const hasNumericScore = (val) => val !== '' && val !== null && val !== undefined && !isNaN(Number(val));
+
       const computeLabAverage20 = (subj) => {
-        const labs = subj.labs || [];
+        const labs = (subj.labs || []).filter((l) => hasNumericScore(l.score));
         if (labs.length === 0) return null;
         let sum = 0;
         labs.forEach((l) => {
           const max = Number(l.max) > 0 ? Number(l.max) : 20;
-          const score = Number(l.score) || 0;
-          sum += (score / max) * 20;
+          sum += (Number(l.score) / max) * 20;
         });
         return sum / labs.length;
       };
 
-      const computeSubjectGrade = (subj) => {
-        const list = subj.assessments || [];
-        const labAvg = computeLabAverage20(subj);
-        const includeLabs25 = !!subj.useLabsIn25 && labAvg !== null;
-
-        let weightedSum = 0;
-        let totalWeight = 0;
+      const computeTheoryAverage20 = (subj) => {
+        const list = (subj.assessments || []).filter((a) => hasNumericScore(a.score) || hasNumericScore(a.overrideGrade));
+        if (list.length === 0) return null;
+        let weightedSum = 0, totalWeight = 0;
         list.forEach((a) => {
           const max = Number(a.max) || 20;
           const score = Number(a.score) || 0;
           const computed20 = (score / max) * 20;
-          const grade = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade))) ? Number(a.overrideGrade) : computed20;
+          const grade = hasNumericScore(a.overrideGrade) ? Number(a.overrideGrade) : computed20;
           const w = Number(a.weight) > 0 ? Number(a.weight) : 1;
           weightedSum += grade * w;
           totalWeight += w;
         });
+        return totalWeight > 0 ? weightedSum / totalWeight : null;
+      };
+
+      const computeSubjectGrade = (subj) => {
+        const labAvg = computeLabAverage20(subj);
+        const theoryAvg = computeTheoryAverage20(subj);
+        const includeLabs25 = !!subj.useLabsIn25 && labAvg !== null;
 
         if (includeLabs25) {
-          if (totalWeight === 0) return labAvg;
-          const theoryAvg = weightedSum / totalWeight;
+          if (theoryAvg === null) return labAvg;
           return theoryAvg * 0.75 + labAvg * 0.25;
         }
-
-        if (totalWeight === 0) return labAvg;
-        return weightedSum / totalWeight;
+        if (theoryAvg === null) return labAvg;
+        return theoryAvg;
       };
 
       const getSubjectStatus = (subj) => {
@@ -565,7 +634,7 @@
         const credits = Math.max(0, Number(subj.credits) || 0);
         if (grade === null) return { status: 'pending', label: 'En attente', validatedCredits: 0, grade: null, credits, absorptive: !!subj.absorptiveFail };
         if (subj.absorptiveFail) {
-          return { status: 'failed', label: 'Absorbante (<6/20)', validatedCredits: 0, grade, credits, absorptive: true };
+          return { status: 'failed', label: 'Absorbante', validatedCredits: 0, grade, credits, absorptive: true };
         }
         const passed = grade >= PASS_GRADE;
         return {
@@ -593,7 +662,7 @@
         }).join('');
 
         const taskListHtml = dayTasks.length === 0
-          ? `<div class="p-4 rounded-2xl bg-cream border border-sand text-xs text-taupe italic">Aucune tâche pour ${escapeHtml(activeDay)}. Utilise le formulaire ci-dessus pour planifier ta semaine.</div>`
+          ? `<div class="p-4 rounded-2xl bg-cream border border-sand text-xs text-taupe italic">Aucune tâche pour ${escapeHtml(activeDay)}.</div>`
           : dayTasks.map((t) => `
               <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-cream border border-sand">
                 <label class="flex items-center gap-2.5 cursor-pointer text-sm min-w-0 flex-1">
@@ -623,7 +692,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-lg font-bold text-espresso">To-do (planification semaine · affichage par jour)</h2>
-                <p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · ${doneTasks}/${totalTasks} tâches faites · Archivage auto chaque semaine.</p>
+                <p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · ${doneTasks}/${totalTasks} tâches faites.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" data-action="select-week-day" data-day="${todayName}" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Aujourd’hui (${todayName})</button>
@@ -639,13 +708,7 @@
               <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button>
             </form>
             <div class="flex flex-wrap gap-1.5">${dayTabs}</div>
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs text-taupe font-semibold px-1">
-                <span>Tâches du ${escapeHtml(activeDay)}</span>
-                <span>${dayTasks.filter((t) => t.done).length}/${dayTasks.length} faites</span>
-              </div>
-              ${taskListHtml}
-            </div>
+            <div class="space-y-2">${taskListHtml}</div>
             ${historyHtml}
           </section>
         `;
@@ -664,7 +727,7 @@
         const customRelItems = state.religion.custom.map((item) => `<div class="flex items-center justify-between p-2 rounded-xl bg-cream border border-sand"><label class="flex items-center gap-2 cursor-pointer text-sm"><input type="checkbox" ${item.done ? 'checked' : ''} data-action="toggle-rel-custom" data-id="${item.id}" class="w-4 h-4" /><span>${escapeHtml(item.name)}</span></label><button type="button" data-action="del-rel-custom" data-id="${item.id}" class="text-xs text-taupe hover:text-gold">✕</button></div>`).join('');
         const relHistoryHtml = !state.religion.showHistory ? '' : `<div class="pt-3 border-t border-sand space-y-2"><div class="text-xs font-bold text-taupe uppercase">Historique religion (14j)</div>${state.religion.history.length === 0 ? `<p class="text-xs text-taupe">Aucun jour archivé.</p>` : state.religion.history.map((h) => `<div class="p-2.5 rounded-xl bg-cream border border-sand text-xs"><div class="font-bold text-espresso">${escapeHtml(h.dayKey)} · ${(h.prayers || []).length}/5 prières</div><div class="text-taupe">${(h.prayers || []).length ? h.prayers.join(', ') : 'Aucune prière'}${h.quran ? ' · Coran ✓' : ''}${h.learning ? ' · Apprentissage ✓' : ''}</div></div>`).join('')}</div>`;
         const blockRows = dayBlocks.length === 0
-          ? `<div class="p-4 rounded-2xl bg-cream border border-sand text-xs text-taupe">Aucun créneau aujourd’hui. Ajoute un bloc ci-dessous ou importe ton .ics dans <strong>Université</strong>.</div>`
+          ? `<div class="p-4 rounded-2xl bg-cream border border-sand text-xs text-taupe">Aucun créneau aujourd’hui.</div>`
           : dayBlocks.map((b, idx) => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border ${b.locked ? 'bg-cream border-sand' : 'bg-travertine border-sand'}"><div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0"><input type="text" value="${escapeHtml(b.time)}" data-action="edit-event-time" data-id="${b.id}" class="studio-input rounded-xl px-2.5 py-1 text-xs font-semibold w-36 shrink-0" /><input type="text" value="${escapeHtml(b.title)}" data-action="edit-event-title" data-id="${b.id}" class="studio-input rounded-xl px-3 py-1.5 text-sm font-medium flex-1 min-w-0" /></div><div class="flex flex-wrap items-center gap-1.5 shrink-0"><button type="button" data-action="insert-block-before" data-date="${todayKey}" data-idx="${idx}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Avant</button><button type="button" data-action="insert-block-after" data-date="${todayKey}" data-idx="${idx + 1}" class="btn-secondary text-[11px] px-2 py-1 rounded-xl font-semibold">+ Après</button><button type="button" data-action="toggle-event-lock" data-id="${b.id}" class="btn-secondary text-[11px] px-2.5 py-1 rounded-xl font-semibold">${b.locked ? '🔒 Cours' : '🔓 Perso'}</button><button type="button" data-action="del-event" data-id="${b.id}" class="text-xs text-taupe hover:text-gold px-1.5">✕</button></div></div>`).join('');
 
         return `
@@ -685,7 +748,7 @@
             </section>
             ${renderWeeklyTodoSection()}
             <section class="rose-alt-card rounded-3xl p-5 lg:col-span-3 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-[#63504D]">Blocs de temps du jour (Liste verticale)</h2><p class="text-xs text-[#7D6662]">Cadre rosé alterné · Synchronisés avec ton calendrier de l’onglet Université.</p></div><button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button></div>
+              <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-[#63504D]">Blocs de temps du jour (Liste verticale)</h2><p class="text-xs text-[#7D6662]">Cadre rosé alterné · Synchronisés avec ton calendrier.</p></div><button type="button" data-action="go-calendar-tab" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Voir le calendrier semaine</button></div>
               <div class="space-y-2">${blockRows}</div>
               <form id="addBlockForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="blockTimeInput" type="text" placeholder="Ex: 19:00 – 20:00" class="studio-input rounded-xl px-3 py-2 text-sm" required /><input id="blockTitleInput" type="text" placeholder="Activité ou créneau perso" class="studio-input rounded-xl px-3 py-2 text-sm" required /><button type="submit" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Ajouter en fin de liste</button></form>
             </section>
@@ -738,14 +801,14 @@
             </div>
             ${viewContent}
             <div class="pt-3 border-t border-sand space-y-3">
-              <div class="text-xs font-bold text-taupe uppercase">Import TimeEdit / .ics (URL, fichier ou texte collé)</div>
+              <div class="text-xs font-bold text-taupe uppercase">Import TimeEdit / .ics</div>
               <form id="icsUrlForm" class="flex flex-col sm:flex-row gap-2">
                 <input id="icsUrlInput" type="url" value="${escapeHtml(cal.icsLink || '')}" placeholder="https://cloud.timeedit.net/.../*.ics" class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" />
                 <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Charger l’URL</button>
               </form>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div class="space-y-1.5"><label class="block text-xs font-semibold text-taupe">Importer un fichier .ics</label><input id="icsFileInput" type="file" accept=".ics,text/calendar" class="studio-input w-full rounded-xl px-3 py-2 text-xs" /></div>
-                <form id="icsPasteForm" class="space-y-1.5"><label class="block text-xs font-semibold text-taupe">Ou coller le contenu .ics (secours CORS)</label><div class="flex gap-2"><textarea id="icsPasteArea" rows="2" placeholder="BEGIN:VCALENDAR..." class="studio-input flex-1 rounded-xl p-2 text-xs"></textarea><button type="submit" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold self-end">Importer</button></div></form>
+                <form id="icsPasteForm" class="space-y-1.5"><label class="block text-xs font-semibold text-taupe">Ou coller le contenu .ics</label><div class="flex gap-2"><textarea id="icsPasteArea" rows="2" placeholder="BEGIN:VCALENDAR..." class="studio-input flex-1 rounded-xl p-2 text-xs"></textarea><button type="submit" class="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold self-end">Importer</button></div></form>
               </div>
               ${cal.icsStatus ? `<p class="text-xs font-semibold text-gold">${escapeHtml(cal.icsStatus)}</p>` : ''}
             </div>
@@ -778,26 +841,13 @@
 
         const activeStatus = activeSubj ? getSubjectStatus(activeSubj) : null;
         const labAvg = activeSubj ? computeLabAverage20(activeSubj) : null;
-        const hasTheoryAssessments = activeSubj && (activeSubj.assessments || []).length > 0;
-        const theoryAvg = activeSubj && hasTheoryAssessments
-          ? (() => {
-              let ws = 0, tw = 0;
-              activeSubj.assessments.forEach((a) => {
-                const max = Number(a.max) || 20;
-                const score = Number(a.score) || 0;
-                const g = (a.overrideGrade !== '' && a.overrideGrade !== undefined && !isNaN(Number(a.overrideGrade))) ? Number(a.overrideGrade) : (score / max) * 20;
-                const w = Number(a.weight) > 0 ? Number(a.weight) : 1;
-                ws += g * w; tw += w;
-              });
-              return tw > 0 ? ws / tw : null;
-            })()
-          : null;
+        const theoryAvg = activeSubj ? computeTheoryAverage20(activeSubj) : null;
 
         const subjectChips = subjects.map((s) => {
           const st = getSubjectStatus(s);
           const isSelected = activeSubj && s.id === activeSubj.id;
           const badge = st.status === 'passed' ? '✓' : st.status === 'failed' ? '!' : '·';
-          return `<button type="button" data-action="select-subject" data-id="${s.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${isSelected ? 'btn-primary' : 'btn-secondary'}"><span>${escapeHtml(s.name)}</span><span class="text-xs opacity-90">(${st.credits} ECTS · ${st.grade !== null ? st.grade.toFixed(1) + '/20 ' + badge : '—'})</span></button>`;
+          return `<button type="button" data-action="select-subject" data-id="${s.id}" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${isSelected ? 'btn-primary' : 'btn-secondary'}"><span>${escapeHtml(s.name)}</span><span class="text-xs opacity-90">(${st.grade !== null ? st.grade.toFixed(1) + '/20 ' + badge : '—'})</span></button>`;
         }).join('');
 
         return `
@@ -806,12 +856,12 @@
             <section class="cocoa-card rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 class="text-lg font-bold text-espresso">Points, labos &amp; validation automatique ECTS</h2>
-                  <p class="text-xs text-taupe">Règle auto : note ≥ 10/20 (sans absorbante) = crédits validés · ${passedCount} validée(s), ${failedCount} à rattraper sur ${subjects.length} matière(s).</p>
+                  <h2 class="text-lg font-bold text-espresso">Mes notes IRBI (pré-remplies, juste à saisir)</h2>
+                  <p class="text-xs text-taupe">${passedCount} validée(s), ${failedCount} à rattraper sur ${subjects.length} matière(s) · Seuil indicatif : 10/20.</p>
                 </div>
                 <form id="addSubjectForm" class="flex flex-wrap gap-2">
                   <input id="newSubjectName" type="text" placeholder="Nouvelle matière..." class="studio-input rounded-xl px-3 py-1.5 text-sm" required />
-                  <input id="newSubjectCredits" type="number" min="1" max="30" value="5" class="studio-input w-20 rounded-xl px-2.5 py-1.5 text-sm" required />
+                  <input id="newSubjectCredits" type="number" min="0" max="30" value="5" class="studio-input w-20 rounded-xl px-2.5 py-1.5 text-sm" required />
                   <button type="submit" class="btn-primary px-3 py-1.5 rounded-xl text-sm font-semibold">+ Matière</button>
                 </form>
               </div>
@@ -825,12 +875,11 @@
                 <div class="p-3.5 rounded-2xl bg-cream border border-sand">
                   <div class="text-xs text-taupe font-semibold">Moyenne pondérée (ECTS)</div>
                   <div class="text-2xl font-bold text-espresso mt-0.5">${globalAvg} / 20</div>
-                  <div class="text-[11px] text-taupe mt-1">Sur ${gradedCredits} ECTS notés</div>
+                  <div class="text-[11px] text-taupe mt-1">Ajoute tes ECTS sur chaque matière pour la moyenne globale</div>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-cream border border-sand">
-                  <div class="text-xs text-taupe font-semibold">Seuil de validation</div>
-                  <div class="text-2xl font-bold text-espresso mt-0.5">10,00 / 20</div>
-                  <div class="text-[11px] text-taupe mt-1">Simulation indicative (jury officiel)</div>
+                  <div class="text-xs text-taupe font-semibold">Règle de la matière</div>
+                  <div class="text-xs font-bold text-espresso mt-1.5">${escapeHtml((activeSubj && activeSubj.noteRule) || 'Simulation indicative')}</div>
                 </div>
               </div>
 
@@ -846,79 +895,70 @@
                       </label>
                       <label class="text-xs font-semibold text-taupe flex items-center gap-1.5 cursor-pointer bg-travertine px-2.5 py-1.5 rounded-xl border border-sand">
                         <input type="checkbox" ${activeSubj.absorptiveFail ? 'checked' : ''} data-action="toggle-absorptive" data-id="${activeSubj.id}" class="w-4 h-4" />
-                        <span>Note absorbante (&lt;6/20)</span>
+                        <span>Note absorbante</span>
                       </label>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="px-3 py-1 rounded-full border text-xs font-bold ${activeStatus.status === 'passed' ? 'bg-[#E66BA3] text-[#3A252D] border-white' : activeStatus.status === 'failed' ? 'bg-red-950/70 text-red-200 border-red-400' : 'bg-travertine text-taupe border-sand'}">${activeStatus.label} · ${activeStatus.validatedCredits}/${activeStatus.credits} ECTS</span>
+                      <span class="px-3 py-1 rounded-full border text-xs font-bold ${activeStatus.status === 'passed' ? 'bg-[#E66BA3] text-[#3A252D] border-white' : activeStatus.status === 'failed' ? 'bg-red-950/70 text-red-200 border-red-400' : 'bg-travertine text-taupe border-sand'}">${activeStatus.label}</span>
                       <span class="px-3 py-1 rounded-full bg-travertine border border-sand text-sm font-bold text-gold">Note : ${activeStatus.grade !== null ? activeStatus.grade.toFixed(2) + ' / 20' : '—'}</span>
                       <button type="button" data-action="del-subject" data-id="${activeSubj.id}" class="text-xs text-taupe hover:text-gold">Supprimer</button>
                     </div>
                   </div>
 
-                  <!-- Bloc Labos multiples -> 25% pratique -->
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-taupe uppercase">Évaluations &amp; pondérations (déjà réglées)</span>
+                      ${theoryAvg !== null ? `<span class="text-xs font-bold text-gold">Moyenne lignes : ${theoryAvg.toFixed(2)}/20</span>` : ''}
+                    </div>
+                    <div class="space-y-2">
+                      ${(activeSubj.assessments || []).map((a) => `
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-travertine border border-sand text-xs">
+                          <input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
+                          <label class="flex items-center gap-1"><span class="text-taupe font-bold">Note</span><input type="number" step="0.25" value="${escapeHtml(a.score)}" data-action="edit-assess" data-field="score" data-id="${a.id}" placeholder="—" class="studio-input w-full rounded-lg px-2 py-1 font-bold" /></label>
+                          <label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                          <label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" step="0.5" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                          <div class="flex items-center gap-1"><input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Forcer/20" /><button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-gold px-1">✕</button></div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                      <input id="assessLabel" type="text" placeholder="Ajouter une ligne..." class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessScore" type="number" step="0.25" placeholder="Note" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessMax" type="number" step="0.5" value="20" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="assessWeight" type="number" step="0.5" value="10" class="studio-input rounded-xl px-3 py-2 text-sm" />
+                      <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Ligne</button>
+                    </form>
+                  </div>
+
                   <div class="rose-alt-card rounded-2xl p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 class="text-sm font-bold text-[#63504D]">Mes labos / TP (moyenne auto → 25 % pratique)</h3>
-                        <p class="text-xs text-[#7D6662]">
-                          Moyenne des labos : <strong>${labAvg !== null ? labAvg.toFixed(2) + ' / 20' : '—'}</strong>
-                          ${theoryAvg !== null && activeSubj.useLabsIn25 && labAvg !== null ? ` · Théorie : <strong>${theoryAvg.toFixed(2)}/20</strong> (75%) + Labos : <strong>${labAvg.toFixed(2)}/20</strong> (25%)` : ''}
-                        </p>
+                        <h3 class="text-sm font-bold text-[#63504D]">Mes labos / TP (moyenne auto → 25 % pratique si coché)</h3>
+                        <p class="text-xs text-[#7D6662]">Moyenne des labos : <strong>${labAvg !== null ? labAvg.toFixed(2) + ' / 20' : '—'}</strong></p>
                       </div>
                       <label class="flex items-center gap-2 text-xs font-bold text-[#63504D] cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#63504D]/30">
                         <input type="checkbox" ${activeSubj.useLabsIn25 ? 'checked' : ''} data-action="toggle-labs-25" data-id="${activeSubj.id}" class="w-4 h-4" />
                         <span>Intégrer dans les 25 % pratique</span>
                       </label>
                     </div>
-
                     <div class="space-y-2">
-                      ${(activeSubj.labs || []).length === 0
-                        ? `<p class="text-xs text-[#7D6662] italic">Aucun labo ajouté. Ajoute tes TP/labos ci-dessous pour calculer leur moyenne.</p>`
-                        : activeSubj.labs.map((l) => `
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center p-2 rounded-xl bg-white border border-[#63504D]/25 text-xs">
-                              <input type="text" value="${escapeHtml(l.label)}" data-action="edit-lab" data-field="label" data-id="${l.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
-                              <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>Note</span><input type="number" step="0.25" value="${l.score}" data-action="edit-lab" data-field="score" data-id="${l.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                              <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>/</span><input type="number" step="0.5" value="${l.max}" data-action="edit-lab" data-field="max" data-id="${l.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                              <div class="flex items-center justify-between px-1">
-                                <span class="font-bold text-[#C94B86]">${(((Number(l.score) || 0) / (Number(l.max) || 20)) * 20).toFixed(1)}/20</span>
-                                <button type="button" data-action="del-lab" data-id="${l.id}" class="text-[#7D6662] hover:text-[#C94B86] font-bold">✕</button>
-                              </div>
-                            </div>
-                          `).join('')}
+                      ${(activeSubj.labs || []).map((l) => `
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center p-2 rounded-xl bg-white border border-[#63504D]/25 text-xs">
+                          <input type="text" value="${escapeHtml(l.label)}" data-action="edit-lab" data-field="label" data-id="${l.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
+                          <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>Note</span><input type="number" step="0.25" value="${escapeHtml(l.score)}" data-action="edit-lab" data-field="score" data-id="${l.id}" placeholder="—" class="studio-input w-full rounded-lg px-2 py-1 font-bold" /></label>
+                          <label class="flex items-center gap-1 text-[#63504D] font-semibold"><span>/</span><input type="number" step="0.5" value="${l.max}" data-action="edit-lab" data-field="max" data-id="${l.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
+                          <div class="flex items-center justify-between px-1">
+                            <span class="font-bold text-[#C94B86]">${hasNumericScore(l.score) ? (((Number(l.score) || 0) / (Number(l.max) || 20)) * 20).toFixed(1) + '/20' : '—'}</span>
+                            <button type="button" data-action="del-lab" data-id="${l.id}" class="text-[#7D6662] hover:text-[#C94B86] font-bold">✕</button>
+                          </div>
+                        </div>
+                      `).join('')}
                     </div>
-
                     <form id="addLabForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                      <input id="labLabel" type="text" placeholder="Ex: Labo 3 — Calorimétrie" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
+                      <input id="labLabel" type="text" placeholder="Ex: Labo 3" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
                       <input id="labScore" type="number" step="0.25" placeholder="Note" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                      <input id="labMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
+                      <input id="labMax" type="number" step="0.5" value="20" class="studio-input rounded-xl px-3 py-2 text-sm" required />
                       <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Labo</button>
-                    </form>
-                  </div>
-
-                  <!-- Bloc Évaluations / Théorie -->
-                  <div class="space-y-2.5">
-                    <div class="text-xs font-bold text-taupe uppercase">Évaluations / Examens (théorie &amp; autres)</div>
-                    <div class="space-y-2">
-                      ${(activeSubj.assessments || []).length === 0
-                        ? `<p class="text-xs text-taupe italic">Aucune évaluation encore.</p>`
-                        : activeSubj.assessments.map((a) => `
-                            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-xl bg-travertine border border-sand text-xs">
-                              <input type="text" value="${escapeHtml(a.label)}" data-action="edit-assess" data-field="label" data-id="${a.id}" class="studio-input col-span-2 rounded-lg px-2.5 py-1.5 font-medium" />
-                              <label class="flex items-center gap-1"><span class="text-taupe">Pts</span><input type="number" step="0.25" value="${a.score}" data-action="edit-assess" data-field="score" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                              <label class="flex items-center gap-1"><span class="text-taupe">/</span><input type="number" step="0.5" value="${a.max}" data-action="edit-assess" data-field="max" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                              <label class="flex items-center gap-1"><span class="text-taupe">Poids%</span><input type="number" value="${a.weight}" data-action="edit-assess" data-field="weight" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" /></label>
-                              <div class="flex items-center gap-1"><input type="number" step="0.1" value="${escapeHtml(a.overrideGrade)}" data-action="edit-assess" data-field="overrideGrade" data-id="${a.id}" class="studio-input w-full rounded-lg px-2 py-1" placeholder="Note/20" /><button type="button" data-action="del-assess" data-id="${a.id}" class="text-taupe hover:text-gold px-1">✕</button></div>
-                            </div>
-                          `).join('')}
-                    </div>
-
-                    <form id="addAssessmentForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                      <input id="assessLabel" type="text" placeholder="Ex: Examen final" class="studio-input col-span-2 rounded-xl px-3 py-2 text-sm" required />
-                      <input id="assessScore" type="number" step="0.25" placeholder="Points" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                      <input id="assessMax" type="number" step="0.5" value="20" placeholder="Sur" class="studio-input rounded-xl px-3 py-2 text-sm" required />
-                      <input id="assessWeight" type="number" min="1" max="100" value="100" placeholder="Poids %" class="studio-input rounded-xl px-3 py-2 text-sm" />
-                      <button type="submit" class="btn-primary rounded-xl px-3 py-2 text-sm font-semibold">+ Évaluation</button>
                     </form>
                   </div>
                 </div>
@@ -1025,7 +1065,7 @@
           const credits = Math.max(0, Number(document.getElementById('newSubjectCredits').value) || 0);
           if (!name) return;
           const id = uid();
-          state.gradeSubjects.push({ id, name, credits, absorptiveFail: false, useLabsIn25: false, labs: [], assessments: [] });
+          state.gradeSubjects.push({ id, name, credits, absorptiveFail: false, useLabsIn25: false, noteRule: 'Simulation indicative', labs: [], assessments: [] });
           state.selectedSubjectId = id;
           save(); render();
         });
@@ -1052,7 +1092,7 @@
           const score = Number(document.getElementById('assessScore').value);
           const max = Math.max(1, Number(document.getElementById('assessMax').value) || 20);
           const weightInput = document.getElementById('assessWeight');
-          const weight = Math.max(1, Number(weightInput && weightInput.value) || 100);
+          const weight = Math.max(0.5, Number(weightInput && weightInput.value) || 100);
           if (!label || isNaN(score)) return;
           subj.assessments.push({ id: uid(), label, score, max, weight, overrideGrade: '' });
           save(); render();
@@ -1113,7 +1153,7 @@
         if (box) box.classList.add('hidden');
         renderHeaderQuote();
         render();
-        toast('Démo réinitialisée !');
+        toast('Démo IRBI réinitialisée !');
       };
 
       const bindGlobalEvents = () => {
@@ -1193,11 +1233,11 @@
           else if (act === 'edit-lab') {
             const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
             const l = subj && subj.labs.find((x) => x.id === id);
-            if (l) { const f = el.dataset.field; l[f] = f === 'label' ? el.value : Number(el.value); save(); render(); }
+            if (l) { const f = el.dataset.field; l[f] = f === 'label' ? el.value : (el.value === '' ? '' : Number(el.value)); save(); render(); }
           } else if (act === 'edit-assess') {
             const subj = state.gradeSubjects.find((s) => s.id === state.selectedSubjectId);
             const a = subj && subj.assessments.find((x) => x.id === id);
-            if (a) { const f = el.dataset.field; a[f] = f === 'label' || f === 'overrideGrade' ? el.value : Number(el.value); save(); render(); }
+            if (a) { const f = el.dataset.field; a[f] = (f === 'label' || f === 'overrideGrade') ? el.value : (el.value === '' ? '' : Number(el.value)); save(); render(); }
           }
         });
 
