@@ -147,7 +147,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'aura_studio_v11_gold';
+      const STORAGE_KEY = 'aura_studio_v12_gold';
       const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
       const MARVEL_QUOTES = [
@@ -184,13 +184,19 @@
         return d;
       };
 
+      const getTodayWeekDayName = () => {
+        const idx = (new Date().getDay() + 6) % 7;
+        return WEEK_DAYS[idx] || 'Lundi';
+      };
+
       const createEmptyWeekDays = () => ({
         Lundi: [], Mardi: [], Mercredi: [], Jeudi: [], Vendredi: [], Samedi: [], Dimanche: []
       });
 
       const safeGet = () => {
         try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
+          const raw = window.localStorage.getItem(STORAGE_KEY)
+            || window.localStorage.getItem('aura_studio_v11_gold');
           return raw ? JSON.parse(raw) : null;
         } catch (e) { return null; }
       };
@@ -273,7 +279,13 @@
           { id: 'h3', name: 'Vitamines / Comprimés', days: [true, true, true, false, true, false, false] },
           { id: 'h4', name: 'Marche / Sortir', days: [false, true, true, false, true, false, false] }
         ],
-        weeklyTodo: { weekKey: getIsoWeekKey(), showHistory: false, days: createEmptyWeekDays(), history: [] },
+        weeklyTodo: {
+          weekKey: getIsoWeekKey(),
+          selectedDay: getTodayWeekDayName(),
+          showHistory: false,
+          days: createEmptyWeekDays(),
+          history: []
+        },
         religion: {
           dayKey: getLocalDayKey(), showHistory: false, history: [],
           prayers: [
@@ -339,6 +351,7 @@
         if (!s.weeklyTodo || typeof s.weeklyTodo !== 'object') s.weeklyTodo = def.weeklyTodo;
         if (!s.weeklyTodo.days) s.weeklyTodo.days = createEmptyWeekDays();
         if (!Array.isArray(s.weeklyTodo.history)) s.weeklyTodo.history = [];
+        if (!WEEK_DAYS.includes(s.weeklyTodo.selectedDay)) s.weeklyTodo.selectedDay = getTodayWeekDayName();
         const currentWeek = getIsoWeekKey();
         if (s.weeklyTodo.weekKey !== currentWeek) {
           const hasTasks = WEEK_DAYS.some((d) => (s.weeklyTodo.days[d] || []).length > 0);
@@ -433,14 +446,78 @@
 
       const renderWeeklyTodoSection = () => {
         const wt = state.weeklyTodo;
+        const activeDay = WEEK_DAYS.includes(wt.selectedDay) ? wt.selectedDay : getTodayWeekDayName();
+        const todayName = getTodayWeekDayName();
+        const dayTasks = wt.days[activeDay] || [];
         const totalTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).length, 0);
         const doneTasks = WEEK_DAYS.reduce((sum, d) => sum + (wt.days[d] || []).filter((t) => t.done).length, 0);
-        const dayCards = WEEK_DAYS.map((day) => {
-          const tasks = wt.days[day] || [];
-          return `<div class="p-3 rounded-2xl bg-travertine border border-sand flex flex-col gap-2.5"><div class="flex items-center justify-between"><span class="text-xs font-bold uppercase tracking-wide text-gold">${day}</span><span class="text-[11px] font-semibold text-taupe">${tasks.filter((t) => t.done).length}/${tasks.length}</span></div><form data-action="add-week-task" data-day="${day}" class="flex gap-1.5"><input type="text" placeholder="Ajouter..." class="studio-input flex-1 min-w-0 rounded-xl px-2.5 py-1.5 text-xs" required /><button type="submit" class="btn-primary px-2.5 py-1.5 rounded-xl text-xs font-bold">+</button></form><div class="space-y-1.5">${tasks.length === 0 ? `<p class="text-[11px] text-taupe italic">Rien de prévu</p>` : tasks.map((t) => `<div class="flex items-center justify-between gap-1.5 p-2 rounded-xl bg-white border border-sand/80"><label class="flex items-center gap-2 cursor-pointer text-xs min-w-0 flex-1"><input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-week-task" data-day="${day}" data-id="${t.id}" class="w-3.5 h-3.5 shrink-0" /><span class="truncate ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(t.text)}</span></label><button type="button" data-action="del-week-task" data-day="${day}" data-id="${t.id}" class="text-[11px] text-taupe hover:text-brand shrink-0">✕</button></div>`).join('')}</div></div>`;
+
+        const dayTabs = WEEK_DAYS.map((day) => {
+          const count = (wt.days[day] || []).length;
+          const isActive = day === activeDay;
+          return `<button type="button" data-action="select-week-day" data-day="${day}" class="px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${isActive ? 'btn-primary shadow-sm' : 'btn-secondary'}"><span>${day}</span><span class="text-[11px] opacity-85">${count ? `(${count})` : ''}</span></button>`;
         }).join('');
-        const historyHtml = !wt.showHistory ? '' : `<div class="pt-4 border-t border-sand space-y-2.5"><h3 class="text-sm font-bold text-espresso">Historique des semaines</h3>${wt.history.length === 0 ? `<p class="text-xs text-taupe">Aucune semaine archivée.</p>` : wt.history.map((h) => `<details class="p-3 rounded-2xl bg-cream border border-sand"><summary class="text-xs font-bold text-espresso cursor-pointer">${escapeHtml(h.weekKey)} · Archivée le ${escapeHtml(h.archivedAt)}</summary><div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${WEEK_DAYS.map((d) => `<div class="p-2 rounded-xl bg-white border border-sand text-xs"><div class="font-bold text-gold mb-1">${d}</div>${((h.days && h.days[d]) || []).map((it) => `<div class="${it.done ? 'line-through text-taupe' : 'text-espresso'}">• ${escapeHtml(it.text)}</div>`).join('') || '<div class="text-taupe italic">—</div>'}</div>`).join('')}</div></details>`).join('')}</div>`;
-        return `<section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold text-espresso">To-do list de la semaine (Lundi → Dimanche)</h2><p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · Reset auto chaque semaine (${doneTasks}/${totalTasks} faites).</p></div><div class="flex gap-2"><button type="button" data-action="archive-week-now" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Archiver la semaine</button><button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">${wt.showHistory ? 'Masquer l’historique' : `Historique (${wt.history.length})`}</button></div></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">${dayCards}</div>${historyHtml}</section>`;
+
+        const taskListHtml = dayTasks.length === 0
+          ? `<div class="p-4 rounded-2xl bg-travertine border border-sand text-xs text-taupe italic">Aucune tâche pour ${escapeHtml(activeDay)}. Utilise le formulaire ci-dessus pour planifier ta semaine.</div>`
+          : dayTasks.map((t) => `
+              <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-travertine border border-sand">
+                <label class="flex items-center gap-2.5 cursor-pointer text-sm min-w-0 flex-1">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} data-action="toggle-week-task" data-day="${activeDay}" data-id="${t.id}" class="w-4 h-4 shrink-0" />
+                  <span class="${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'} break-words">${escapeHtml(t.text)}</span>
+                </label>
+                <button type="button" data-action="del-week-task" data-day="${activeDay}" data-id="${t.id}" class="text-xs text-taupe hover:text-brand px-1.5">✕</button>
+              </div>
+            `).join('');
+
+        const historyHtml = !wt.showHistory ? '' : `
+          <div class="pt-4 border-t border-sand space-y-2.5">
+            <h3 class="text-sm font-bold text-espresso">Archives des semaines</h3>
+            ${wt.history.length === 0 ? `<p class="text-xs text-taupe">Aucune semaine archivée.</p>` : wt.history.map((h) => `
+              <details class="p-3 rounded-2xl bg-cream border border-sand">
+                <summary class="text-xs font-bold text-espresso cursor-pointer">${escapeHtml(h.weekKey)} · Archivée le ${escapeHtml(h.archivedAt)}</summary>
+                <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  ${WEEK_DAYS.map((d) => `<div class="p-2 rounded-xl bg-white border border-sand text-xs"><div class="font-bold text-gold mb-1">${d}</div>${((h.days && h.days[d]) || []).map((it) => `<div class="${it.done ? 'line-through text-taupe' : 'text-espresso'}">• ${escapeHtml(it.text)}</div>`).join('') || '<div class="text-taupe italic">—</div>'}</div>`).join('')}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        `;
+
+        return `
+          <section class="mosaic-card rounded-3xl p-5 lg:col-span-3 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-espresso">To-do (planification semaine · affichage par jour)</h2>
+                <p class="text-xs text-taupe">Semaine ${escapeHtml(wt.weekKey)} · ${doneTasks}/${totalTasks} tâches faites · Archivage auto chaque semaine.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="select-week-day" data-day="${todayName}" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Aujourd’hui (${todayName})</button>
+                <button type="button" data-action="archive-week-now" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold">Archiver la semaine</button>
+                <button type="button" data-action="toggle-week-history" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">${wt.showHistory ? 'Masquer archives' : `Archives (${wt.history.length})`}</button>
+              </div>
+            </div>
+
+            <form data-action="add-week-task" class="flex flex-col sm:flex-row gap-2">
+              <select name="day" class="studio-input rounded-xl px-3 py-2 text-sm font-semibold sm:w-40">
+                ${WEEK_DAYS.map((d) => `<option value="${d}" ${d === activeDay ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+              <input type="text" placeholder="Noter une tâche pour la semaine..." class="studio-input flex-1 rounded-xl px-3 py-2 text-sm" required />
+              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold">Ajouter</button>
+            </form>
+
+            <div class="flex flex-wrap gap-1.5">${dayTabs}</div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs text-taupe font-semibold px-1">
+                <span>Tâches du ${escapeHtml(activeDay)}</span>
+                <span>${dayTasks.filter((t) => t.done).length}/${dayTasks.length} faites</span>
+              </div>
+              ${taskListHtml}
+            </div>
+            ${historyHtml}
+          </section>
+        `;
       };
 
       const renderToday = () => {
@@ -745,10 +822,13 @@
           const form = e.target.closest('form[data-action="add-week-task"]');
           if (!form) return;
           e.preventDefault();
-          const day = form.dataset.day;
-          const text = (form.querySelector('input') || {}).value || '';
+          const select = form.querySelector('select[name="day"]');
+          const day = (select && select.value) || form.dataset.day || state.weeklyTodo.selectedDay || 'Lundi';
+          const input = form.querySelector('input[type="text"]');
+          const text = (input && input.value) || '';
           if (!text.trim() || !state.weeklyTodo.days[day]) return;
           state.weeklyTodo.days[day].push({ id: uid(), text: text.trim(), done: false });
+          state.weeklyTodo.selectedDay = day;
           save(); render();
         });
 
@@ -781,6 +861,7 @@
           else if (act === 'reset-religion-now') { archiveAndResetReligion(state, true); save(); render(); }
           else if (act === 'toggle-religion-history') { state.religion.showHistory = !state.religion.showHistory; save(); render(); }
           else if (act === 'del-rel-custom') { state.religion.custom = state.religion.custom.filter((x) => x.id !== id); save(); render(); }
+          else if (act === 'select-week-day') { state.weeklyTodo.selectedDay = el.dataset.day; save(); render(); }
           else if (act === 'toggle-week-task') { const t = (state.weeklyTodo.days[el.dataset.day] || []).find((x) => x.id === id); if (t) { t.done = el.checked; save(); render(); } }
           else if (act === 'del-week-task') { state.weeklyTodo.days[el.dataset.day] = (state.weeklyTodo.days[el.dataset.day] || []).filter((x) => x.id !== id); save(); render(); }
           else if (act === 'toggle-week-history') { state.weeklyTodo.showHistory = !state.weeklyTodo.showHistory; save(); render(); }
